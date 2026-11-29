@@ -1,2 +1,75 @@
-# QR-Stream-Suite
-an offline-first, censorship-resistant, cross-platform file transfer tool. It leverages high-speed QR code streaming, local network broadcasting, and native browser APIs to transfer files without an active internet connection.
+# QR Stream Suite
+
+An offline-first, censorship-resistant file and text transfer tool. A file is compressed in the browser, split into numbered chunks and displayed as an animated QR code stream. A second device scans the stream with its camera and rebuilds the file. No network path exists between the two devices: no internet, no Bluetooth, no cables, no upload.
+
+**Live app:** https://spuds0588.github.io/QR-Stream-Suite/
+
+<!-- credit-required -->
+## Credit
+
+QR Stream Suite is based on the open-source **[QR Stream](https://github.com/hermitm0nk/qr-stream)** project by **[hermitm0nk](https://github.com/hermitm0nk)**. Their browser-to-camera animated QR transfer, its chunking approach and its camera scanning model are the foundation this app builds on. Thank you.
+
+The micro-reader idea and the "show a QR stream on a dumb screen" workflow also follow their design notes.
+
+## Features
+
+- **Send** a file or a pasted message as a looping QR stream.
+- **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
+- **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
+- **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
+- **Micro-reader**: download a single tiny HTML file that scans a stream on another device.
+- **PWA**: installable, works offline after the first load, Android share-target support.
+- **25 languages** loaded as on-demand packs, right-to-left aware.
+- **Offline-first, no tracking**: no analytics, no CDN, no web fonts, no server calls.
+
+## Usage
+
+1. Open the site on the sending device, choose **Send**, pick a file or paste text, press **Start stream**.
+2. On the receiving device open the site, choose **Receive**, and point the camera at the stream.
+3. The receiver shows progress and offers the file once every frame has been seen.
+
+Keep the QR code inside the camera frame. Scan order does not matter; the app keeps whatever it catches and loops forever.
+
+## How it works
+
+| Step | Detail |
+| --- | --- |
+| Compress | `CompressionStream('deflate')`, skipped when the result is not smaller |
+| Chunk | 700-character base64 chunks |
+| Frame | `QRS1:<session>:<index>:<total>:<base64>`; index `0` is JSON metadata |
+| Encode | `qrcode` matrix → canvas, 1 px per module (crisp via `image-rendering: pixelated`) |
+| Scan | `BarcodeDetector` when available, `jsQR` fallback for iOS Safari |
+| Rebuild | `Map<index, chunk>` → join → base64 decode → `DecompressionStream` |
+
+Practical file sizes are kilobytes to a few hundred kilobytes: the link is light, not radio.
+
+## Development
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm test         # protocol + real jsQR decode round-trip
+npm run build    # single-file dist/index.html
+```
+
+`dist/index.html` is self-contained (JS and CSS inlined). `public/` holds the manifest, service worker, icons, SEO files and the language packs.
+
+## Deployment
+
+GitHub Pages via `.github/workflows/pages.yml`. Every push to `main` runs the tests, builds, and publishes `dist`. Assets use relative paths (`base: './'`) so the same build works at a project subpath or a custom domain.
+
+## Repository docs
+
+- `AGENTS.md` — rules for AI agents and developers working here.
+- `todo.md` — current work and gaps.
+- `history.md` — decisions and findings log.
+- `PRD-QR Stream Suite.md` — the product requirements this MVP implements.
+
+## Not in this MVP
+
+- The Tauri Android wrapper and its Rust local HTTP server ("the Bubble"). It needs an Android SDK/NDK build and cannot be hosted on GitHub Pages; tracked in `todo.md`.
+- Fountain/Reed-Solomon redundancy and GIF export, which upstream QR Stream already provides.
+
+## License
+
+MIT. Upstream QR Stream is also MIT; see its [repository](https://github.com/hermitm0nk/qr-stream) for its license and copyright.

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR Stream Suite — Offline File Transfer with Animated QR Codes</title>
+<meta name="description" content="Send files or text between phones, laptops and air-gapped computers using an animated QR code stream. No internet, no Bluetooth, no cables, no upload. Free, open source, works offline.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://spuds0588.github.io/QR-Stream-Suite/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QR Stream Suite">
+<meta property="og:title" content="QR Stream Suite — Offline File Transfer with Animated QR Codes">
+<meta property="og:description" content="Files travel as light. An animated QR code stream moves a file or message between two devices with no network at all.">
+<meta property="og:url" content="https://spuds0588.github.io/QR-Stream-Suite/">
+<meta property="og:image" content="https://spuds0588.github.io/QR-Stream-Suite/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="QR Stream Suite — Offline File Transfer with Animated QR Codes">
+<meta name="twitter:description" content="Files travel as light. No internet, no Bluetooth, no cables, no upload.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="QR Stream">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"QR Stream Suite","url":"https://spuds0588.github.io/QR-Stream-Suite/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any browser (Android, iOS, Windows, macOS, Linux)","browserRequirements":"Requires JavaScript and a camera for receiving","description":"Offline file and text transfer by displaying an animated QR code stream and reading it with a camera.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/license/mit","featureList":["Offline QR code file transfer","No account, no upload, no telemetry","Native gzip compression","WebM video export of a QR stream","Installable PWA","Transfer to air-gapped computers"]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Does QR Stream Suite need an internet connection?","acceptedAnswer":{"@type":"Answer","text":"No. Once the page has loaded it works fully offline. The two devices never talk to each other over a network: the file travels as a sequence of QR codes on a screen, read by a camera."}},
+{"@type":"Question","name":"How large a file can I transfer?","acceptedAnswer":{"@type":"Answer","text":"There is no hard limit, but speed is about one frame every half second, so files of a few kilobytes to a few hundred kilobytes are practical. Text and documents compress best."}},
+{"@type":"Question","name":"Is it private?","acceptedAnswer":{"@type":"Answer","text":"Yes. Nothing is uploaded and there is no analytics. Compression and QR encoding happen in the browser on your own device."}},
+{"@type":"Question","name":"Does it work on iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes. iOS Safari lacks the native BarcodeDetector API, so the app falls back to jsQR for scanning. The camera requires HTTPS, which GitHub Pages provides."}},
+{"@type":"Question","name":"Can I send a file to an air-gapped computer?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open the page on the air-gapped machine, point a phone camera at its screen, and scan the stream to move data out; or play a saved .webm video of the stream on any screen."}}
+]}
+]}
+</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./">QR<span>Stream</span></a>
+  <label class="lang"><span aria-hidden="true">🌐</span> <select id="lang" data-i18n-aria="language"></select></label>
+</header>
+
+<main>
+  <section id="home" class="view">
+    <h1 data-i18n="h1">Transfer files with a screen and a camera</h1>
+    <p class="lede" data-i18n="lede">Animated QR codes carry a file or a message from one device to another. No internet, no Bluetooth, no cables, no upload.</p>
+    <div class="modes">
+      <button class="mode" id="go-send"><span aria-hidden="true">↑</span><b data-i18n="send">Send</b><small data-i18n="sendHint">Show a QR stream</small></button>
+      <button class="mode" id="go-receive"><span aria-hidden="true">↓</span><b data-i18n="receive">Receive</b><small data-i18n="receiveHint">Scan with the camera</small></button>
+    </div>
+    <p class="offline" id="offline" hidden data-i18n="offlineReady">Ready to work offline</p>
+  </section>
+
+  <section id="send" class="view" hidden>
+    <button class="back" data-back aria-label="Back">←</button>
+    <h2 data-i18n="send">Send</h2>
+    <div id="setup">
+      <label class="pick"><input type="file" id="file" hidden><span data-i18n="chooseFile">Choose a file</span></label>
+      <p class="meta" id="picked"></p>
+      <p class="meta" data-i18n="or">or paste text</p>
+      <textarea id="text" rows="3" data-i18n-ph="messagePlaceholder"></textarea>
+      <div class="row"><button class="primary" id="start" data-i18n="start">Start stream</button></div>
+      <p class="meta" id="setupInfo"></p>
+    </div>
+    <div id="player" hidden>
+      <canvas id="qr" width="300" height="300"></canvas>
+      <p class="meta" id="sendInfo"></p>
+      <div class="row">
+        <button id="pause" data-i18n="pause">Pause</button>
+        <label class="fps" aria-hidden="true"><span>⏱</span>
+          <select id="fps"><option>1</option><option selected>2</option><option>4</option><option>8</option></select>
+        </label>
+        <button id="video" data-i18n="saveVideo">Save video</button>
+        <button id="micro" data-i18n="saveReader">Save reader</button>
+        <button id="reset" data-i18n="newStream">New stream</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="receive" class="view" hidden>
+    <button class="back" data-back aria-label="Back">←</button>
+    <h2 data-i18n="receive">Receive</h2>
+    <div class="cam"><video id="cam" playsinline muted autoplay></video></div>
+    <div class="bar"><i id="bar"></i></div>
+    <p class="meta" id="scanStatus" data-i18n="scanHint">Point the camera at the QR stream</p>
+    <div id="result" hidden>
+      <a class="button" id="save" href="#" download><b data-i18n="download">Download</b></a>
+      <div class="row"><button id="again" data-i18n="again">Scan another</button></div>
+      <pre id="resultText" hidden></pre>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>The sender compresses the file in the browser with the native CompressionStream and splits it into numbered chunks.</li>
+      <li>Each chunk becomes one frame of a looping QR animation, shown on screen or saved as a .webm video.</li>
+      <li>The receiver scans with a camera in any order, keeps the chunks it catches, and rebuilds the file when the last one arrives.</li>
+    </ol>
+
+    <h2>What it is good for</h2>
+    <ul>
+      <li>Moving a document or photo between two phones with no network at all.</li>
+      <li>Getting data out of, or into, an air-gapped machine that is never connected to anything.</li>
+      <li>Sharing a schedule, map or file from a billboard or TV at an event with saturated Wi-Fi.</li>
+      <li>Handing a small tool or text to somebody who does not want to install anything or sign in.</li>
+    </ul>
+
+    <h2>Questions</h2>
+    <details><summary>Does it need an internet connection?</summary><p>No. Once the page has loaded it works fully offline. The two devices never talk to each other over a network: the file travels as a sequence of QR codes on a screen, read by a camera.</p></details>
+    <details><summary>How large a file can I transfer?</summary><p>There is no hard limit, but speed is about one frame every half second, so files of a few kilobytes to a few hundred kilobytes are practical. Text and documents compress best.</p></details>
+    <details><summary>Is it private?</summary><p>Yes. Nothing is uploaded and there is no analytics. Compression and QR encoding happen in the browser on your own device.</p></details>
+    <details><summary>Does it work on iPhone?</summary><p>Yes. iOS Safari lacks the native BarcodeDetector API, so the app falls back to jsQR for scanning. The camera requires HTTPS, which GitHub Pages provides.</p></details>
+    <details><summary>Can I send a file to an air-gapped computer?</summary><p>Yes. Open the page on the air-gapped machine, point a phone camera at its screen, and scan the stream to move data out; or play a saved .webm video of the stream on any screen.</p></details>
+
+    <h2>Credits</h2>
+    <p>QR Stream Suite is based on the open-source <a href="https://github.com/hermitm0nk/qr-stream">QR Stream</a> project by <a href="https://github.com/hermitm0nk">hermitm0nk</a>, which pioneered the browser-to-camera animated QR transfer this app builds on. Thank you.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Based on <a href="https://github.com/hermitm0nk/qr-stream">QR Stream</a> by <a href="https://github.com/hermitm0nk">hermitm0nk</a> · MIT · No tracking</p>
+</footer>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

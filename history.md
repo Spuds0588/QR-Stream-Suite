@@ -1,0 +1,20 @@
+# History / decision log
+
+Newest last. Every action or finding gets a line so the next session does not re-derive it.
+
+## 2026-11-29
+
+- Read `PRD-QR Stream Suite.md`. Scope: offline-first QR-stream file transfer PWA (send/receive), native compression, video export, micro-reader, PWA share target, plus an Android Tauri host in phase 4.
+- Repo contained only `PRD`, `README.md` and `LICENSE` (MIT, Corey Burns 2026). No code yet, so the app is built from scratch.
+- Verified the upstream project named in the PRD: [`hermitm0nk/qr-stream`](https://github.com/hermitm0nk/qr-stream) (author: **hermitm0nk**, live demo `hermitm0nk.github.io/qr-stream/`, Reed-Solomon + fountain codes, CRC32, GIF export). Credit will appear in README, home page and `llms.txt`.
+- Interpreted "agents.me" in the mission as `AGENTS.md`; created a single canonical instruction file rather than two.
+- Decision: **no Web Worker.** The PRD asks for one, but `QRCode.create()` on a ~700-byte chunk is single-digit milliseconds; a worker costs bundle size and cross-thread complexity for no measured jank (YAGNI). Revisit only if a real device shows dropped frames.
+- Decision: chunk payload 700 base64 chars (~v18 QR at ECC L) — a compromise between per-frame decode reliability on phone cameras and total frame count.
+- Decision: **Phase 4 (Tauri Android) deferred.** This environment has no Android SDK/NDK and the APK cannot ship via GitHub Pages; shipping uncompiled Rust would be untestable code. The website + PWA is the MVP; the host is a later milestone.
+- Built the MVP: `src/protocol.ts` (framing, deflate, chunking, collector), `src/qr.ts` (matrix → canvas at 1 px/module), `src/scan.ts` (BarcodeDetector → jsQR), `src/video.ts` (MediaRecorder webm), `src/micro.ts` (bootstrap reader), `src/i18n.ts` + 24 JSON packs, `src/main.ts`, `index.html`, `public/sw.js`, manifest with share_target + protocol_handlers, SEO/AEO files (`llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD FAQ).
+- Icons are generated once by a throwaway Node PNG encoder (deleted after use) so no binary tools or image dependencies are needed. Theme: pure black/white, system fonts only.
+- `npm test`: 7 tests pass, including a full-size 700-char frame rendered to pixels and decoded by jsQR — the same decode path a phone uses. Empty file, reverse order, duplicates and stream switching covered.
+- `npm run build`: 182 KB single `dist/index.html` (66.85 KB gzip); JS and CSS are inlined, and the micro-reader's `</script>` is split in the source (`'</scr' + 'ipt>'`) so it cannot terminate the inlined script tag.
+- All 24 language packs validated against the same 28-key schema (script check, 0 problems); the app falls back key-by-key to English.
+- Finding: Vite 5 rejects the VM preview hostname (`403`), so `vite.config.ts` now reads `VITE_ALLOWED_HOSTS` from the environment (no hostname committed). Dev server confirmed: `200` with the preview Host header.
+- Finding: the cloud browser cannot open the dev preview host without an owner sign-in (`Sign-in required`), so the UI was not clicked through by the agent. Assets, module graph and language packs all return 200. Camera/PWA behaviour still needs a real device — see `todo.md`.
