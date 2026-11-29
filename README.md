@@ -49,14 +49,16 @@ Practical file sizes are kilobytes to a few hundred kilobytes: the link is light
 npm install
 npm run dev      # http://localhost:3000
 npm test         # protocol + real jsQR decode round-trip
-npm run build    # single-file dist/index.html
+npm run build    # writes the published files to the repository root
 ```
 
-`dist/index.html` is self-contained (JS and CSS inlined). `public/` holds the manifest, service worker, icons, SEO files and the language packs.
+Sources live in `app/`. `npm run build` produces a self-contained `index.html` (JS and CSS inlined) at the repository root and copies `app/public/` (manifest, service worker, icons, SEO files, language packs) next to it. Those root files are committed because GitHub Pages serves this repository from `main / root`; never hand-edit them, edit `app/` and rebuild.
 
 ## Deployment
 
-GitHub Pages via `.github/workflows/pages.yml`. Every push to `main` runs the tests, builds, and publishes `dist`. Assets use relative paths (`base: './'`) so the same build works at a project subpath or a custom domain.
+GitHub Pages publishes this repository from **main / root**. The build output is committed, so a push is a deploy.
+
+`.github/workflows/pages.yml` is a guard, not a deployer: on every push it installs, runs the tests, rebuilds, and fails if the committed root build differs from the source. Assets use relative paths (`base: './'`) so the same build works at a project subpath or a custom domain.
 
 ## Repository docs
 
@@ -67,7 +69,7 @@ GitHub Pages via `.github/workflows/pages.yml`. Every push to `main` runs the te
 
 ## Not in this MVP
 
-- The Tauri Android wrapper and its Rust local HTTP server ("the Bubble"). It needs an Android SDK/NDK build and cannot be hosted on GitHub Pages; tracked in `todo.md`.
+The Tauri Android wrapper and its Rust local HTTP server ("the Bubble"). It needs an Android SDK/NDK build and cannot be hosted on GitHub Pages; tracked in `todo.md`.
 - Fountain/Reed-Solomon redundancy and GIF export, which upstream QR Stream already provides.
 
 ## License

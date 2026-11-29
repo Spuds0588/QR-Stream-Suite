@@ -1,0 +1,33 @@
+# QR Stream Suite
+
+> Offline, censorship-resistant file and text transfer. A file is compressed in the browser, split into numbered chunks and displayed as an animated sequence of QR codes. A second device scans the stream with its camera and rebuilds the file. No network path exists between the two devices.
+
+- URL: https://spuds0588.github.io/QR-Stream-Suite/
+- Source: https://github.com/Spuds0588/QR-Stream-Suite
+- Upstream / credit: https://github.com/hermitm0nk/qr-stream by hermitm0nk (MIT)
+- License: MIT
+- Platform: any modern browser; installable PWA; works offline after first load
+- Cost: free, no account, no telemetry, no upload
+
+## What it does
+
+- Send: choose a file or paste text, get a looping QR stream on screen.
+- Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely.
+- Export the stream as a .webm video for playback on TVs and dumb screens.
+- Export a tiny standalone "micro reader" HTML file that scans a stream on another device.
+- Share a file to the app from the Android share sheet (Web Share Target).
+
+## Protocol (v1)
+
+Wire format per frame: `QRS1:<session>:<index>:<total>:<base64>`. Index 0 carries JSON metadata `{n: name, t: mime, z: deflated, s: bytes}`; indexes 1..N carry the payload split into 700-character base64 chunks. The payload is gzip/deflate compressed with the native CompressionStream when that shrinks it.
+
+## FAQ
+
+- Works with no internet, no Bluetooth, no cable, no hotspot.
+- Files are limited by time rather than by a hard cap; kilobytes to a few hundred kilobytes are practical.
+- iOS Safari uses jsQR because BarcodeDetector is unavailable; Android and desktop Chromium use the native detector.
+- Useful for air-gapped machines, field work under censorship, and busy venues.
+
+## Contact
+
+Product owner: https://github.com/Spuds0588

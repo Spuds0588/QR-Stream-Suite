@@ -1,21 +1,19 @@
-name: Deploy to GitHub Pages
+name: Verify
 
+# GitHub Pages publishes this repository from main/root, so the built files
+# (index.html, sw.js, manifest.json, i18n/, icons/) are committed. This workflow
+# makes sure a push never ships a stale or broken build.
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,15 +24,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Committed build must match the source
+        run: git diff --exit-code -- index.html sw.js manifest.json i18n icons

@@ -11,8 +11,8 @@
 - [ ] Phase 4 — Android "Bubble" (Tauri + Rust `TcpListener` on :8080). **Deferred** — needs Android NDK/SDK + Rust cross-compile, which this environment cannot build or test, and an APK cannot be hosted on GitHub Pages. Tracked for a later pass.
 - [x] Phase 5 — SEO/AEO landing content, `llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD.
 - [x] Phase 6 — Modular i18n packs (`public/i18n/*.json`), browser-language detection, RTL support. 24 packs + inline English.
-- [ ] Enable GitHub Pages (Settings → Pages → Source: GitHub Actions) so the workflow in `.github/workflows/pages.yml` can publish.
-- [ ] Verify the deployed Pages URL after the first workflow run.
+- [x] Publish on GitHub Pages from `main / root` with the built files committed; CI verifies the build matches the source.
+- [ ] Product owner: open https://spuds0588.github.io/QR-Stream-Suite/ and confirm the UI renders, the language picker loads a pack, and Send shows a moving QR code.
 
 ## Backlog / nice-to-have (not MVP)
 - GIF export (upstream has it; video export covers the use case).
