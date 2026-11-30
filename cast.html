@@ -33,24 +33,22 @@ button:active{background:#222}
    Either side can end it: the peer is destroyed and the link is dead for good. */
 var st = document.getElementById('st'), img = document.getElementById('s'), form = document.getElementById('f'),
     code = document.getElementById('code'), end = document.getElementById('x'),
-    peer = null, urls = [], timer = 0, say = function (m) { st.textContent = m; };
+    peer = null, timer = 0, say = function (m) { st.textContent = m; };
 
 function stop(m) {
   if (timer) clearInterval(timer);
   timer = 0;
-  for (var i = 0; i < urls.length; i++) URL.revokeObjectURL(urls[i]);
-  urls = [];
   img.hidden = true, end.style.display = 'none', form.style.display = '';
   if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
   say(m || 'Session ended. That link is dead.');
 }
 
+/* The phone sends each frame as a PNG data URL, so nothing has to be decoded here. */
 function play(frames, name) {
-  urls = frames.map(function (b) { return URL.createObjectURL(b); });
   img.hidden = false, form.style.display = 'none', end.style.display = '';
   var i = 0;
   say(name || 'Streaming');
-  timer = setInterval(function () { img.src = urls[++i % urls.length]; }, 1000 / 15);
+  timer = setInterval(function () { img.src = frames[++i % frames.length]; }, 1000 / 15);
 }
 
 function connect(id) {
@@ -62,11 +60,9 @@ function connect(id) {
     var c = peer.connect(id, { reliable: true });
     c.on('open', function () { say('Connected. Waiting for frames…'); });
     c.on('data', function (d) {
-      console.log('[Cast] data', Object.prototype.toString.call(d), d && (d.byteLength || d.size || ''));
-      if (d && typeof d === 'object' && 'count' in d) { frames = [], total = d.count, name = d.name || ''; say('Receiving 0 / ' + total); return; }
-      var bin = d instanceof Blob ? d : d instanceof ArrayBuffer || ArrayBuffer.isView(d) ? new Blob([d], { type: 'image/png' }) : null;
-      if (!bin) return;
-      frames.push(bin);
+      if (d && typeof d === 'object' && 'count' in d) { frames = [], total = d.count, name = d.name || ''; return say('Receiving 0 / ' + total); }
+      if (typeof d !== 'string' || !d) return;
+      frames.push(d);
       say('Receiving ' + frames.length + ' / ' + total);
       if (total && frames.length === total) play(frames, name);
     });

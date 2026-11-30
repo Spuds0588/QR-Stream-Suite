@@ -214,13 +214,13 @@ async function sendPeer() {
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => CODE_CHARS[b % 32]).join('');
 
-/** Each frame as a PNG at ~1000 px, so the cast page needs no QR library of its own.
- *  Sent as ArrayBuffers: PeerJS packs those reliably, where a Blob silently never arrives. */
-async function castImages(): Promise<ArrayBuffer[]> {
+/** Each frame as a PNG data URL at ~1000 px, so the cast page needs no QR library of its own.
+ *  Data URLs are plain strings, the one payload PeerJS always delivers whatever the browser. */
+function castImages(): string[] {
   const small = document.createElement('canvas');
   const big = document.createElement('canvas');
   const ctx = big.getContext('2d')!;
-  const out: ArrayBuffer[] = [];
+  const out: string[] = [];
   for (const f of frames) {
     drawQR(small, f);
     const s = Math.max(2, Math.round(1000 / small.width));
@@ -229,7 +229,7 @@ async function castImages(): Promise<ArrayBuffer[]> {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, big.width, big.height);
     ctx.drawImage(small, 0, 0, big.width, big.height);
-    out.push(await new Promise<Blob>((r) => big.toBlob((b) => r(b!), 'image/png')).then((b) => b.arrayBuffer()));
+    out.push(big.toDataURL('image/png'));
   }
   return out;
 }
@@ -255,11 +255,11 @@ async function castBegin() {
     cast.on('connection', (conn: any) =>
       conn.on('open', async () => {
         info.textContent = t('preparing');
-        const imgs = await castImages();
+        const imgs = castImages();
         conn.send({ name: chosenName || 'file', count: imgs.length });
-        for (const b of imgs) conn.send(b);
+        for (const f of imgs) conn.send(f);
         info.textContent = t('castSending');
-        console.log('[QR Stream] cast sent', imgs.length, 'frames', 'open=' + conn.open, 'bytes=' + imgs.reduce((a, b) => a + b.byteLength, 0));
+        console.log('[QR Stream] cast sent', imgs.length, 'frames', imgs[0]?.length, 'chars each');
         // Either side can end it: if the screen does, the phone should not keep pretending.
         conn.on('close', () => cast && ((info.textContent = t('castEnded')), castStop()));
       }),
