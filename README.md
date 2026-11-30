@@ -15,19 +15,19 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 
 - **Send** a file as a looping QR stream.
 - **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
-- **Mini reader**: save a single tiny HTML file that scans a stream on another device.
+- **Reader handoff**: every send opens with one fixed QR that loads the app in Receive mode on the other device; the same tiny HTML reader can be shared or saved for a device with no network at all.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
-- **Tools only**: the home screen is Send, Receive and Mini reader; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
+- **Tools only**: the home screen is Send, Receive and Reader; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
 - **PWA**: installable, works offline after the first load, Android share-target support.
 - **25 languages** loaded as on-demand packs, right-to-left aware.
 - **Offline-first, no tracking**: no analytics, no CDN, no web fonts, no server calls.
 
 ## Usage
 
-1. Open the site on the sending device, choose **Send**, pick a file, press **Start stream**.
-2. On the receiving device open the site, choose **Receive**, and point the camera at the stream.
-3. The receiver shows progress and offers the file once every frame has been seen.
+1. Open the site on the sending device, choose **Send**, pick a file, press **Start stream**. The player opens on step 1, the fixed reader QR.
+2. Let the other device scan that reader QR: the app opens in **Receive** and starts the camera. Nothing installed and no network? Use **Reader → Share reader / Save file** to pass the tiny HTML scanner over AirDrop, Quick Share or Bluetooth.
+3. Press **Show file stream** and point the receiving camera at the animated stream. The receiver shows progress and offers the file once every frame has been seen.
 
 Keep the QR code inside the camera frame. Scan order does not matter; the app keeps whatever it catches and loops forever.
 

@@ -1,5 +1,5 @@
 /* QR Stream Suite service worker — offline shell + Android share-target intercept. */
-const V = 'qrs-v2';
+const V = 'qrs-v3';
 const SHARE = 'qrs-share';
 const SHELL = ['./', './about.html', './manifest.json', './icons/icon-192.png'];
 

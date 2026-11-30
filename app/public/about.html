@@ -53,8 +53,9 @@ footer a{color:var(--dim)}
     <li>Handing a small tool or file to somebody who does not want to install anything or sign in.</li>
   </ul>
 
-  <h2>Mini reader</h2>
-  <p>The mini reader is a single HTML file saved from the app. Copy it to a device that has no app installed and open it: it uses the camera and the same wire format to receive a stream, with a fraction of the code. It needs BarcodeDetector (Chrome on Android, desktop Chromium); for iOS use the full app.</p>
+  <h2>Handing the reader to the other device</h2>
+  <p>Every send starts with one fixed QR code: the reader QR. Scanning it opens QR Stream on the other device, straight in Receive mode and ready for the file stream that follows. The code is the same every time and carries nothing about the file, so the handoff stays ephemeral.</p>
+  <p>If the other device cannot reach the app at all — no network and no install — pass the reader file itself with the device's own sharing: in <b>Reader</b>, tap <b>Share reader</b> (AirDrop, Quick Share, Bluetooth, any chat app) or <b>Save file</b>. It is one small HTML page that scans a stream with the camera and needs no network. It requires BarcodeDetector (Chrome on Android, Edge, desktop Chromium); for iOS use the full app.</p>
 
   <h2>Questions</h2>
   <details><summary>Does it need an internet connection?</summary><p>No. Once the page has loaded it works fully offline. The two devices never talk to each other over a network: the file travels as a sequence of QR codes on a screen, read by a camera.</p></details>

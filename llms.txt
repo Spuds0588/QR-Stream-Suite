@@ -14,7 +14,7 @@
 
 - Send: choose a file and get a looping QR stream on screen; export the stream as a .webm video for playback on TVs and dumb screens.
 - Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely.
-- Mini reader: save a tiny standalone HTML scanner that receives a stream on another device.
+- Reader handoff: a send opens with one fixed QR that loads the app in Receive mode on the other device; a tiny standalone HTML scanner can be shared or saved for a device with no network at all.
 - Share a file to the app from the Android share sheet (Web Share Target).
 
 ## Protocol (v1)

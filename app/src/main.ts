@@ -9,7 +9,7 @@ import { applyI18n, detectLang, LANGS, loadLang, t } from './i18n';
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const $$ = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
 
-const views = { home: $('#home'), send: $('#send'), receive: $('#receive') } as Record<string, HTMLElement>;
+const views = { home: $('#home'), send: $('#send'), receive: $('#receive'), reader: $('#reader') } as Record<string, HTMLElement>;
 const qr = $<HTMLCanvasElement>('#qr');
 const bar = $('#bar');
 
@@ -22,16 +22,21 @@ let busy = false;
 let chosen: Blob | null = null;
 let chosenName = '';
 let col = new Collector();
+let phase = 0;
+
+/** The one fixed QR that puts a device with no app straight into Receive mode. */
+const readerHref = () => new URL('?mode=receive', location.href).href;
 
 function show(view: keyof typeof views) {
   Object.entries(views).forEach(([k, el]) => (el.hidden = k !== view));
   if (view !== 'receive') (reader?.stop(), (reader = null));
   if (view !== 'send') (clearInterval(timer), (timer = 0));
+  if (view === 'reader') (drawQR($<HTMLCanvasElement>('#readerQr'), readerHref()), ($('#readerUrl').textContent = readerHref()));
   scrollTo(0, 0);
 }
 
 /** Every view change goes through here so entering Receive always starts the camera. */
-const go = (v: 'home' | 'send' | 'receive') => (show(v), v === 'receive' && startReceive());
+const go = (v: keyof typeof views) => (show(v), v === 'receive' && startReceive());
 
 function save(blob: Blob, name: string) {
   const a = document.createElement('a');
@@ -46,6 +51,16 @@ const fps = () => Number($<HTMLSelectElement>('#fps').value) || 2;
 function cycle() {
   clearInterval(timer);
   timer = window.setInterval(() => !paused && frames.length && drawQR(qr, frames[++idx % frames.length]), 1000 / fps());
+}
+
+/** Step 1 is the fixed reader QR; step 2 is the animated file stream. */
+function showPhase() {
+  const btn = $<HTMLButtonElement>('#phaseBtn');
+  $('#phase').textContent = t(phase ? 'step2' : 'step1');
+  btn.textContent = t(phase ? 'readerQr' : 'showStream');
+  clearInterval(timer);
+  if (phase) (drawQR(qr, frames[0]), (idx = 0), cycle());
+  else drawQR(qr, readerHref());
 }
 
 async function startSend() {
@@ -63,8 +78,8 @@ async function startSend() {
     $('#picked').textContent = '';
     $('#setupInfo').textContent = '';
     $('#sendInfo').textContent = `${name} · ${fmtBytes(data.length)} · ${t('frames').replace('{n}', String(frames.length))}`;
-    drawQR(qr, frames[0]);
-    cycle();
+    phase = 0;
+    showPhase();
     console.log('[QR Stream] stream ready', frames.length, 'frames');
   } catch (e) {
     console.log('[QR Stream] encode failed', e);
@@ -133,7 +148,7 @@ async function finish() {
 }
 
 function resetSend() {
-  (frames = []), (idx = 0), (chosen = null), (chosenName = ''), (paused = false);
+  (frames = []), (idx = 0), (chosen = null), (chosenName = ''), (paused = false), (phase = 0);
   clearInterval(timer);
   $('#player').hidden = true;
   $('#setup').hidden = false;
@@ -145,10 +160,23 @@ function resetSend() {
   $('#pause').textContent = t('pause');
 }
 
+const readerFile = () => new File([microReader()], 'qr-stream-reader.html', { type: 'text/html' });
+
 function saveReader() {
-  const name = 'qr-stream-reader.html';
-  save(new Blob([microReader()], { type: 'text/html' }), name);
-  $('#homeInfo').textContent = `${t('saved')}: ${name}`;
+  save(readerFile(), 'qr-stream-reader.html');
+  $('#homeInfo').textContent = `${t('saved')}: qr-stream-reader.html`;
+}
+
+/** Pass the same tiny file over the device's own sharing (AirDrop, Quick Share, Bluetooth, chat). */
+async function shareReader() {
+  const file = readerFile();
+  try {
+    if (navigator.share && navigator.canShare?.({ files: [file] })) return void (await navigator.share({ files: [file], title: 'QR Stream reader' }));
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return;
+    console.log('[QR Stream] share failed', e);
+  }
+  saveReader();
 }
 
 /** Read a file handed over by the Android share sheet (service worker -> Cache API -> here). */
@@ -188,7 +216,10 @@ async function init() {
 
   $('#go-send').onclick = () => go('send');
   $('#go-receive').onclick = () => go('receive');
-  $('#go-micro').onclick = saveReader;
+  $('#go-reader').onclick = () => go('reader');
+  $('#share-reader').onclick = shareReader;
+  $('#save-reader').onclick = saveReader;
+  $('#phaseBtn').onclick = () => ((phase = 1 - phase), showPhase());
   $$('[data-back]').forEach((b) => (b.onclick = () => go('home')));
   $('#start').onclick = startSend;
   $('#pause').onclick = (e) => {

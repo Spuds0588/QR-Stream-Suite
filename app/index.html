@@ -48,7 +48,7 @@
     <div class="modes">
       <button class="mode" id="go-send"><span aria-hidden="true">↑</span><b data-i18n="send">Send</b><small data-i18n="sendHint">Show a QR stream</small></button>
       <button class="mode" id="go-receive"><span aria-hidden="true">↓</span><b data-i18n="receive">Receive</b><small data-i18n="receiveHint">Scan with the camera</small></button>
-      <button class="mode" id="go-micro"><span aria-hidden="true">⤓</span><b data-i18n="miniReader">Mini reader</b><small data-i18n="miniHint">Save a tiny offline scanner</small></button>
+      <button class="mode" id="go-reader"><span aria-hidden="true">▣</span><b data-i18n="reader">Reader</b><small data-i18n="readerHint">Open the app on their device</small></button>
     </div>
     <p class="offline" id="homeInfo"></p>
     <p class="offline" id="offline" hidden data-i18n="offlineReady">Ready to work offline</p>
@@ -64,9 +64,11 @@
       <p class="meta" id="setupInfo"></p>
     </div>
     <div id="player" hidden>
+      <p class="meta" id="phase"></p>
       <canvas id="qr" width="300" height="300"></canvas>
       <p class="meta" id="sendInfo"></p>
       <div class="row">
+        <button class="primary" id="phaseBtn" data-i18n="showStream">Show file stream</button>
         <button id="pause" data-i18n="pause">Pause</button>
         <label class="fps" aria-hidden="true"><span>⏱</span>
           <select id="fps"><option>1</option><option selected>2</option><option>4</option><option>8</option></select>
@@ -87,6 +89,18 @@
       <a class="button" id="save" href="#" download><b data-i18n="download">Download</b></a>
       <div class="row"><button id="again" data-i18n="again">Scan another</button></div>
       <pre id="resultText" hidden></pre>
+    </div>
+  </section>
+
+  <section id="reader" class="view" hidden>
+    <button class="back" data-back aria-label="Back">←</button>
+    <h2 data-i18n="reader">Reader</h2>
+    <canvas id="readerQr" width="300" height="300"></canvas>
+    <p class="meta"><code id="readerUrl"></code></p>
+    <p class="meta" data-i18n="readerNote">Scan to open QR Stream in Receive mode, ready for the stream. Works offline once it has loaded. No internet at all? Share the tiny reader file instead.</p>
+    <div class="row">
+      <button class="primary" id="share-reader" data-i18n="share">Share reader</button>
+      <button id="save-reader" data-i18n="saveFile">Save file</button>
     </div>
   </section>
 </main>
