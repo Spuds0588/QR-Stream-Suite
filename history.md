@@ -50,4 +50,6 @@ Newest last. Every action or finding gets a line so the next session does not re
 - PeerJS's public broker is the only server the app ever contacts, and only on that button press; nothing about the transferred file passes through it. The link carries just a temporary peer id.
 - Honest limit: the peer path cannot bootstrap a device that has never loaded the app, and the *receiving* device still needs some reachable copy (mirror, fork, installed PWA) — that is what makes it useful when the original repo is blocked.
 - Tests: new `app/test/peer.test.ts` covers link building and `#peer=` parsing; 9 tests pass. Build vendors `peer-lib.js` via `cp` in `npm run build` and CI now diffs it.
+- Verified the peer path end to end on the live Pages site in a real Chromium: `Share over the internet` opened a peer (`#peer=1d4125cd…`), drew its QR, and a second peer received all 2,095 bytes of `qr-stream-reader.html`; the button then showed `Reader sent`.
+- Bug found by that test: a link opened in a tab that already runs the app is a same-document `hashchange`, not a reload, so `receivePeer` never ran and the receiver stayed silent. Fixed with one `hashchange` listener; re-verified on live both by fresh load and by hash change → `Reader saved — open the file to start scanning`.
 - Service worker bumped to `qrs-v4`.
