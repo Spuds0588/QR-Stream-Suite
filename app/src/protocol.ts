@@ -1,6 +1,8 @@
 /** Wire format: `QRS1:<session>:<index>:<total>:<base64>` — index 0 is JSON metadata. */
 export const PREFIX = 'QRS1:';
-export const CHUNK = 700;
+/** Base64 chars per frame. 1100 keeps a module at ~2.7 camera pixels on the reader's 720 px
+ *  canvas, where 1300 starts failing on a weak camera (see README, Speed). */
+export const CHUNK = 1100;
 
 export type Meta = { n: string; t: string; z: boolean; s: number };
 export type Parsed = { sid: string; i: number; n: number; p: string };

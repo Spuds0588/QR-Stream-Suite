@@ -41,8 +41,10 @@ export class Reader {
         for (const b of await this.det.detect(this.video)) this.onCode(b.rawValue);
         return;
       }
-      const w = this.canvas.width = Math.min(480, this.video.videoWidth || 480);
-      const h = this.canvas.height = Math.round((this.video.videoHeight || 480) * (w / (this.video.videoWidth || w)));
+      // 720 px keeps a dense frame's modules above ~3 camera pixels each; the old 480 px canvas
+      // left them at 2, where jsQR decoded about half the time (see README, Speed).
+      const w = this.canvas.width = Math.min(720, this.video.videoWidth || 720);
+      const h = this.canvas.height = Math.round((this.video.videoHeight || 720) * (w / (this.video.videoWidth || w)));
       const ctx = this.canvas.getContext('2d', { willReadFrequently: true })!;
       ctx.drawImage(this.video, 0, 0, w, h);
       const res = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });

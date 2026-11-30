@@ -17,7 +17,7 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 - **Send** a file as a looping QR stream.
 - **Receive** with the camera in any scan order, tolerating dropped and duplicate frames. The collector holds several streams at once, so joining mid-loop, losing the metadata frame for a while, or catching a frame from a different sender never erases the progress already made.
 - **Internet send (opt-in)**: **Send over the internet** hands the chosen file to another device over a PeerJS data channel, under a visible man-in-the-middle warning; the link opens a 2.4 KB receiver page rather than the app, and both ends disconnect once the file has landed.
-- **As fast as it goes**: a fixed 15 fps stream (~7 KB/s) with no speed settings; the receiver decodes continuously and skips frames it cannot catch, because the loop repeats.
+- **As fast as it goes**: a fixed 15 fps stream (~12 KB/s) with no speed settings; the receiver decodes continuously and skips frames it cannot catch, because the loop repeats.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export and share**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder` and hand it to the device's share sheet (AirDrop, Quick Share, a chat app), falling back to a download where the browser cannot share files.
 - **Two tools only**: the home screen is Send and Receive; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
@@ -42,7 +42,9 @@ Keep the QR code inside the camera frame. Scan order does not matter; the app ke
 
 The stream runs at a fixed 15 frames per second. There is no setting to get wrong, because there is no feedback channel to tune against: the transfer is one-way light, so the sender cannot see how fast the other phone is decoding.
 
-15 fps is the fastest rate a phone camera reads reliably. Each frame stays on screen for four display refreshes, so a ~30 fps camera gets two full exposures of it; push faster and rolling shutter catches the change mid-read, tearing the code and decoding worse than it looks. Each frame carries about 0.5 KB, so the stream moves roughly 7 KB/s.
+15 fps is the fastest rate a phone camera reads reliably. Each frame stays on screen for four display refreshes, so a ~30 fps camera gets two full exposures of it; push faster and rolling shutter catches the change mid-read, tearing the code and decoding worse than it looks. Each frame carries about 0.8 KB of payload, so the stream moves roughly 12 KB/s.
+
+Frame density is set by the receiver, not by taste. A simulated camera pipeline (1280×720 capture, 1.5 px of optic blur, sensor noise, downscaled to the reader's canvas) decoded a 700-character frame only about half the time on the old 480 px canvas — 2.2 camera pixels per module — and reliably from 720 px up, which is 3.3 px per module. At 1100 characters a 720 px canvas still leaves 2.7 px per module and decoded in every condition tested, for 57% more data per frame. 1300 characters started failing on a weak camera, and canvases wider than 720 px were less reliable, not more, so neither is worth the CPU.
 
 The receiver is what decides how much of that it takes: it asks for a decode as soon as the previous one finishes, so a fast phone keeps up while a slow one skips frames. Nothing is lost by skipping — the stream loops, and the frames it missed come round again. Video export uses the same rate with the bitrate raised to match.
 
@@ -67,7 +69,7 @@ What no header can hide is the destination itself: the address, the DNS lookup a
 | Step | Detail |
 | --- | --- |
 | Compress | `CompressionStream('deflate')`, skipped when the result is not smaller |
-| Chunk | 700-character base64 chunks |
+| Chunk | 1100-character base64 chunks |
 | Frame | `QRS1:<session>:<index>:<total>:<base64>`; index `0` is JSON metadata |
 | Encode | `qrcode` matrix → canvas, 1 px per module (crisp via `image-rendering: pixelated`) |
 | Scan | `BarcodeDetector` when available, `jsQR` fallback for iOS Safari |
