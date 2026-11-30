@@ -91,3 +91,4 @@ Newest last. Every action or finding gets a line so the next session does not re
 - New tests: joins in the middle of the loop and still completes; a stray frame from another stream neither advances nor resets progress. 11 tests pass.
 - `Save video` is now `Share video`: it renders the `.webm`, wraps it in a `File` and calls `navigator.share({ files })` when `canShare` allows it, downloading instead where it does not; a user cancelling the sheet (`AbortError`) is not treated as an error, and `busy` is released in `finally`.
 - Build 179.40 kB (65.68 kB gzip).
+- Verified on live: the player row is `video` and `reset` only (no pause), the button reads **Share video**, and pressing it rendered the stream and handed `navigator.share` a real `File` — `check.webm`, 298,276 bytes, `video/webm` — with `#sendInfo` restored afterwards. The share was captured by stubbing `navigator.canShare`/`navigator.share` in the page, since a real sheet would block automation.
