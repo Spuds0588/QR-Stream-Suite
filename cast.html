@@ -45,7 +45,7 @@ function stop(m) {
 
 /* The phone sends each frame as a PNG data URL, so nothing has to be decoded here. */
 function play(frames, name) {
-  img.hidden = false, form.style.display = 'none', end.style.display = '';
+  img.hidden = false, form.style.display = 'none', end.style.display = 'block';
   var i = 0;
   say(name || 'Streaming');
   timer = setInterval(function () { img.src = frames[++i % frames.length]; }, 1000 / 15);
@@ -58,10 +58,8 @@ function connect(id) {
   var frames = [], total = 0, name = '';
   peer.on('open', function () {
     var c = peer.connect(id, { reliable: true });
-    window.__castConn = c;
     c.on('open', function () { say('Connected. Waiting for frames…'); });
     c.on('data', function (d) {
-      (window.__castGot = window.__castGot || []).push(typeof d + ':' + String(d).length);
       if (d && typeof d === 'object' && 'count' in d) { frames = [], total = d.count, name = d.name || ''; return say('Receiving 0 / ' + total); }
       if (typeof d !== 'string' || !d) return;
       frames.push(d);
