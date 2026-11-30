@@ -8,14 +8,14 @@
 - Upstream / credit: https://github.com/hermitm0nk/qr-stream by hermitm0nk (MIT)
 - License: MIT
 - Platform: any modern browser; installable PWA; works offline after first load
-- Cost: free, no account, no telemetry, no upload
+- Cost: free, no account, no telemetry, no upload, no third-party requests
+- Privacy: after the page loads the app sends nothing; the page sets `no-referrer` for its own links. It cannot hide the destination address, DNS lookup or TLS handshake — that is a network-level matter (VPN, Tor, or an already-installed copy)
 
 ## What it does
 
 - Send: choose a file and get a looping QR stream on screen; export the stream as a .webm video for playback on TVs and dumb screens.
 - Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely.
-- Reader handoff: a send opens with one fixed QR that loads the app in Receive mode on the other device; a tiny standalone HTML scanner can be shared or saved for a device with no network at all.
-- Internet backup: Reader → Share over the internet sends the same standalone reader over a PeerJS peer-to-peer data channel (optional, loaded on demand), so a handoff survives a blocked or taken-down repository as long as both devices can reach some copy of the app. The QR stream remains the no-network path.
+- No reader file, no peer connection and no relay: the app is Send and Receive, both devices open the same page once, and the transfer itself is a QR stream on a screen.
 - Share a file to the app from the Android share sheet (Web Share Target).
 
 ## Protocol (v1)

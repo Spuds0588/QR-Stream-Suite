@@ -6,13 +6,12 @@
   "description": "Offline-first QR stream file transfer PWA",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && cp node_modules/peerjs/dist/peerjs.min.js app/public/peer-lib.js && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run"
   },
   "dependencies": {
     "jsqr": "^1.4.0",
-    "peerjs": "^1.5.5",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {

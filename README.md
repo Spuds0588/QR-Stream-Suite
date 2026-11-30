@@ -11,36 +11,33 @@ QR Stream Suite is based on the open-source **[QR Stream](https://github.com/her
 
 The micro-reader idea and the "show a QR stream on a dumb screen" workflow also follow their design notes.
 
-The optional internet handoff uses [PeerJS](https://peerjs.com/) (MIT), by the PeerJS contributors.
 
 ## Features
 
 - **Send** a file as a looping QR stream.
 - **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
-- **Reader handoff**: every send opens with one fixed QR that loads the app in Receive mode on the other device; the same tiny HTML reader can be shared or saved for a device with no network at all.
-- **Internet backup (optional)**: **Reader → Share over the internet** hands that same reader file to a device over a PeerJS data channel, for when a QR cannot be scanned or the repository is blocked but the app is reachable somewhere.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
-- **Tools only**: the home screen is Send, Receive and Reader; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
+- **Two tools only**: the home screen is Send and Receive; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
 - **PWA**: installable, works offline after the first load, Android share-target support.
 - **25 languages** loaded as on-demand packs, right-to-left aware.
 - **Offline-first, no tracking**: no analytics, no CDN, no web fonts, no server calls.
 
 ## Usage
 
-1. Open the site on the sending device, choose **Send**, pick a file, press **Start stream**. The player opens on step 1, the fixed reader QR.
-2. Let the other device scan that reader QR: the app opens in **Receive** and starts the camera. Nothing installed and no network? Use **Reader → Share reader / Save file** to pass the tiny HTML scanner over AirDrop, Quick Share or Bluetooth.
-3. Press **Show file stream** and point the receiving camera at the animated stream. The receiver shows progress and offers the file once every frame has been seen.
+1. Open the page on both devices once. After that first load both work with no network at all.
+2. On the sender choose **Send**, pick a file, press **Start stream**.
+3. On the receiver choose **Receive** and point the camera at the stream. The receiver shows progress and offers the file once every frame has been seen.
 
 Keep the QR code inside the camera frame. Scan order does not matter; the app keeps whatever it catches and loops forever.
 
-## Internet backup (PeerJS)
+## What the network can and cannot see
 
-`Reader → Share over the internet` loads PeerJS (a separate 87 KB file, fetched and cached only when the button is pressed) and opens a peer-to-peer data channel, then sends the same reader file over it. The link and QR it shows contain only a temporary peer id; nothing about the file you are transferring ever goes near it.
+After the page loads, the app sends nothing: no analytics, no fonts, no CDN, no upload, no third-party requests, and no service worker callbacks to anyone. The transferred file never touches a server; it travels as light from one screen to one camera. This is the actual protection: the network sees a page load, never a payload.
 
-This exists for two situations: pointing a camera across a distance is awkward, and the repository may be blocked or taken down in some networks. Any reachable copy of the app — a mirror, a fork, an installed PWA — can join, so a handoff keeps working when the original URL does not. It cannot bootstrap a device that has never loaded the app at all; use the QR for that.
+The page sends no referrer (`<meta name="referrer" content="no-referrer">`, plus `rel="noreferrer"` on outbound links), so following the credit or source link does not tell the next site where the visitor came from.
 
-PeerJS's public broker is the only server this app ever contacts, and only when that button is pressed. PeerJS is MIT licensed.
+What no header can hide is the destination itself: the address, the DNS lookup and the TLS handshake are visible in the connection, and GitHub Pages controls the response headers, not this repository. If the destination has to be hidden, that is a job for a VPN, Tor, or a copy already installed on the device — not for anything the app can send.
 
 ## How it works
 
@@ -64,7 +61,7 @@ npm test         # protocol + real jsQR decode round-trip
 npm run build    # writes the published files to the repository root
 ```
 
-`peer-lib.js` is copied from `node_modules/peerjs` by `npm run build` and committed; do not edit it. Sources live in `app/`. `npm run build` produces a self-contained `index.html` (JS and CSS inlined) at the repository root and copies `app/public/` (including the static `about.html`) (manifest, service worker, icons, SEO files, language packs) next to it. Those root files are committed because GitHub Pages serves this repository from `main / root`; never hand-edit them, edit `app/` and rebuild.
+Sources live in `app/`. `npm run build` produces a self-contained `index.html` (JS and CSS inlined) at the repository root and copies `app/public/` (including the static `about.html`) (manifest, service worker, icons, SEO files, language packs) next to it. Those root files are committed because GitHub Pages serves this repository from `main / root`; never hand-edit them, edit `app/` and rebuild.
 
 ## Deployment
 

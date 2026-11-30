@@ -16,11 +16,13 @@ Welcome to the QR Stream Suite repository. You are acting as an expert software 
 
 - **No IndexedDB boilerplate.** To pass a shared file from the service worker to the window use the Cache API: wrap the `File` in a `Response` and `cache.put()` it. Never add `idb`.
 - **Compression.** Native `CompressionStream` / `DecompressionStream` only. No `pako`, `fflate`, `jszip`.
-- **QR reading.** `BarcodeDetector` when present, `jsQR` as the universal fallback (iOS Safari). The micro-reader export relies on `BarcodeDetector` only, to stay tiny.
+- **QR reading.** `BarcodeDetector` when present, `jsQR` as the universal fallback (iOS Safari). No reader file is generated any more; the app is Send and Receive.
 - **Video export.** `canvas.captureStream()` + `MediaRecorder`, `.webm`. Never `ffmpeg.wasm`.
 - **QR generation.** `qrcode` core matrix builder, drawn to canvas by hand. Do not generate data URLs per frame.
+- **No relays, no third-party services.** The file never leaves the two devices: no signalling server, no peer proxy, no analytics, no CDN. After load the app makes no request except for its own same-origin assets.
+- **Headers cannot hide the destination.** Keep `no-referrer` and zero third-party requests, but never claim the page conceals where it was loaded from; that needs a VPN, Tor or an already-installed copy.
 - **Worker use is justified, not decorative.** Only spawn one when a measurement shows UI jank; QR matrix creation is a few milliseconds, so it runs on the main thread.
-- **Protocol** is `QRS1:<session>:<index>:<total>:<base64 payload>`, frame `0` carries JSON metadata (`n` name, `t` type, `z` deflate flag, `s` bytes). Any change must update `app/src/protocol.ts`, `app/src/micro.ts` **and** `app/test/protocol.test.ts` together.
+- **Protocol** is `QRS1:<session>:<index>:<total>:<base64 payload>`, frame `0` carries JSON metadata (`n` name, `t` type, `z` deflate flag, `s` bytes). Any change must update `app/src/protocol.ts` and `app/test/protocol.test.ts` together.
 
 ## Working process
 
@@ -46,7 +48,7 @@ GitHub Pages, project site path `/QR-Stream-Suite/`. Pages publishes **main / ro
 
 ```
 app/index.html     app shell + SEO/AEO copy
-app/src/*.ts       protocol, qr, scan, video, micro, i18n, main
+app/src/*.ts       protocol, qr, scan, video, i18n, main
 app/public/        manifest, service worker, i18n packs, icons, robots/llms/sitemap
 app/test/          vitest suites
 index.html         BUILT (committed for Pages)

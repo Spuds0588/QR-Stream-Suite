@@ -8,6 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="index,follow">
+<meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://spuds0588.github.io/QR-Stream-Suite/about.html">
 <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
 <style>
@@ -53,10 +54,13 @@ footer a{color:var(--dim)}
     <li>Handing a small tool or file to somebody who does not want to install anything or sign in.</li>
   </ul>
 
-  <h2>Handing the reader to the other device</h2>
-  <p>Every send starts with one fixed QR code: the reader QR. Scanning it opens QR Stream on the other device, straight in Receive mode and ready for the file stream that follows. The code is the same every time and carries nothing about the file, so the handoff stays ephemeral.</p>
-  <p>If the other device cannot reach the app at all — no network and no install — pass the reader file itself with the device's own sharing: in <b>Reader</b>, tap <b>Share reader</b> (AirDrop, Quick Share, Bluetooth, any chat app) or <b>Save file</b>. It is one small HTML page that scans a stream with the camera and needs no network. Browsers only allow a camera on a secure page (https or localhost): a reader opened from a saved file gets no camera prompt on Android or iOS, so open the hosted app on those devices. The saved file is a fallback for a browser that will run it from disk, and it requires BarcodeDetector (Chrome on Android, Edge, desktop Chromium); for iOS use the full app.</p>
-  <p><b>Share over the internet</b> sends the same reader file over a peer-to-peer data channel instead, using PeerJS. Use it when scanning a QR is awkward, or when this repository is blocked but some copy of the app is reachable. It is the only part of the app that contacts a server (the PeerJS broker), it does so only when you press the button, and no file you transfer passes through it.</p>
+  <h2>Getting it onto both devices</h2>
+  <p>The app has to be opened once on each device; after that first load it works with no network at all. Open the page, then pick <b>Send</b> on one and <b>Receive</b> on the other.</p>
+  <p>If a device cannot reach this address, any mirror or fork works — the whole app is a few static files. A copy saved to disk and opened directly is not useful for receiving, though: browsers grant the camera only to a secure page (https or localhost), so a phone needs the page served over https. That is a browser rule, not something the app can work around.</p>
+
+  <h2>What the network can and cannot see</h2>
+  <p>After the page loads, the app sends nothing at all: no analytics, no fonts, no CDN, no upload, no third-party requests. The file you transfer never touches a server — it travels as light from one screen to one camera.</p>
+  <p>What a network operator can still see is that this device loaded this page: the destination address, the DNS lookup and the TLS handshake are all visible in the connection itself, and no header can hide them. This page sends no referrer, so following a link out from here does not reveal where you came from, and it loads nothing from anywhere else. If the destination itself is what must be hidden, use a network that hides it — a trusted VPN, Tor, or a copy of the app already installed on the device. Headers cannot do that job for you.</p>
 
   <h2>Questions</h2>
   <details><summary>Does it need an internet connection?</summary><p>No. Once the page has loaded it works fully offline. The two devices never talk to each other over a network: the file travels as a sequence of QR codes on a screen, read by a camera.</p></details>
@@ -71,6 +75,6 @@ footer a{color:var(--dim)}
   <a class="button" href="./">Open the app</a>
 </main>
 
-<footer>MIT · No tracking · <a href="https://github.com/Spuds0588/QR-Stream-Suite">Source</a></footer>
+<footer>MIT · No tracking · <a href="https://github.com/Spuds0588/QR-Stream-Suite" rel="noopener noreferrer">Source</a></footer>
 </body>
 </html>
