@@ -34,6 +34,7 @@ const en: Record<string, string> = {
   castWaiting: 'Open cast.html on the big screen and type {c}, or scan the code below',
   castSending: 'Casting. The screen is streaming.',
   castFail: 'Cast failed. Check the network and try again.',
+  castEnded: 'The screen ended the session.',
 };
 
 /** [code, native name]. Packs live in public/i18n/<code>.json and load on demand. */

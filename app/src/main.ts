@@ -259,6 +259,8 @@ async function castBegin() {
         for (const b of imgs) conn.send(b);
         info.textContent = t('castSending');
         console.log('[QR Stream] cast sent', imgs.length, 'frames');
+        // Either side can end it: if the screen does, the phone should not keep pretending.
+        conn.on('close', () => cast && ((info.textContent = t('castEnded')), castStop()));
       }),
     );
     cast.on('error', (e: any) => (console.log('[QR Stream] cast error', e?.type ?? e), (info.textContent = t('castFail')), castStop()));
