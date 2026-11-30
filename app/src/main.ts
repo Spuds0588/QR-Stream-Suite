@@ -319,6 +319,9 @@ async function init() {
   else if (mode === 'send') go('send');
   else if (peerId) receivePeer(peerId);
   else pickupShare();
+
+  // The link may be opened in a tab that already runs the app: a hash change is not a reload.
+  addEventListener('hashchange', () => peerFromHash(location.hash) && receivePeer(peerFromHash(location.hash)));
 }
 
 init();
