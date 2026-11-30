@@ -62,6 +62,10 @@
       <p class="meta" id="picked"></p>
       <div class="row"><button class="primary" id="start" data-i18n="start">Start stream</button></div>
       <p class="meta" id="setupInfo"></p>
+      <div class="row"><button id="peer-send" data-i18n="peerSend">Send over the internet</button></div>
+      <p class="warn" data-i18n="peerWarn">This sends the file through the internet instead of the screen, so a man in the middle could watch it. The link works once: the connection closes and the peer id is dropped as soon as the file arrives. Use the QR stream for anything sensitive.</p>
+      <canvas id="peerQr" hidden width="300" height="300"></canvas>
+      <p class="meta" id="peerInfo"></p>
     </div>
     <div id="player" hidden>
       <canvas id="qr" width="300" height="300"></canvas>

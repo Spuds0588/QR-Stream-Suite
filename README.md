@@ -16,12 +16,13 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 
 - **Send** a file as a looping QR stream.
 - **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
+- **Internet send (opt-in)**: **Send over the internet** hands the chosen file to another device over a PeerJS data channel, under a visible man-in-the-middle warning; the link is one-shot and the connection closes itself once the file has landed.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
 - **Two tools only**: the home screen is Send and Receive; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
 - **PWA**: installable, works offline after the first load, Android share-target support.
 - **25 languages** loaded as on-demand packs, right-to-left aware.
-- **Offline-first, no tracking**: no analytics, no CDN, no web fonts, no server calls.
+- **Offline-first by default**: no analytics, no CDN, no web fonts, no upload. The only server the app ever contacts is PeerJS's broker, and only when **Send over the internet** is pressed.
 
 ## Usage
 
@@ -31,9 +32,17 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 
 Keep the QR code inside the camera frame. Scan order does not matter; the app keeps whatever it catches and loops forever.
 
+## Sending over the internet (opt-in)
+
+**Send over the internet** loads PeerJS (a separate 87 KB file, fetched and cached only when the button is pressed) and offers a link, with a QR of that link, to hand the chosen file to another device over a WebRTC data channel. The other device opens the link, the file arrives as a normal download, and the app acknowledges it back.
+
+It is **not private in the way the QR stream is**: the bytes travel over the internet and a man in the middle can watch them. That warning sits under the button in the app itself, not only here. The link is one-shot — the peer disconnects and is destroyed as soon as the receiver acknowledges the file, which also unregisters the id from the broker, so nothing is left behind to collect; a 30-second watchdog closes it even if the acknowledgement never comes. Leaving the Send view closes it too.
+
+Use the QR stream for anything that matters. The peer path exists for distance, for a device that cannot scan, and as a fallback when a camera is unavailable.
+
 ## What the network can and cannot see
 
-After the page loads, the app sends nothing: no analytics, no fonts, no CDN, no upload, no third-party requests, and no service worker callbacks to anyone. The transferred file never touches a server; it travels as light from one screen to one camera. This is the actual protection: the network sees a page load, never a payload.
+Unless **Send over the internet** is pressed, the app sends nothing after the page loads: no analytics, no fonts, no CDN, no upload, no third-party requests, and no service worker callbacks to anyone. The transferred file never touches a server; it travels as light from one screen to one camera. This is the actual protection: the network sees a page load, never a payload.
 
 The page sends no referrer (`<meta name="referrer" content="no-referrer">`, plus `rel="noreferrer"` on outbound links), so following the credit or source link does not tell the next site where the visitor came from.
 

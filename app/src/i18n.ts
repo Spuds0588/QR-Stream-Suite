@@ -23,6 +23,16 @@ const en: Record<string, string> = {
   newStream: 'New stream',
   error: 'Something went wrong',
   sharedFile: 'Shared file: {n}',
+  peerSend: 'Send over the internet',
+  peerStop: 'Stop the link',
+  peerWarn: 'This sends the file through the internet instead of the screen, so a man in the middle could watch it. The link works once: the connection closes and the peer id is dropped as soon as the file arrives. Use the QR stream for anything sensitive.',
+  connecting: 'Connecting…',
+  peerWaiting: 'Waiting for the other device to open the link',
+  peerSending: 'Sending the file…',
+  peerDone: 'Sent. Connection closed and the link is dead.',
+  peerConnecting: 'Receiving a file over the internet…',
+  peerSaved: 'Saved',
+  peerFail: 'Peer link failed. Use the QR stream instead.',
 };
 
 /** [code, native name]. Packs live in public/i18n/<code>.json and load on demand. */

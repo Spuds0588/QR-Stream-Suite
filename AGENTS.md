@@ -19,7 +19,7 @@ Welcome to the QR Stream Suite repository. You are acting as an expert software 
 - **QR reading.** `BarcodeDetector` when present, `jsQR` as the universal fallback (iOS Safari). No reader file is generated any more; the app is Send and Receive.
 - **Video export.** `canvas.captureStream()` + `MediaRecorder`, `.webm`. Never `ffmpeg.wasm`.
 - **QR generation.** `qrcode` core matrix builder, drawn to canvas by hand. Do not generate data URLs per frame.
-- **No relays, no third-party services.** The file never leaves the two devices: no signalling server, no peer proxy, no analytics, no CDN. After load the app makes no request except for its own same-origin assets.
+- **QR is the default path; the peer path is the one deliberate exception.** No analytics, no CDN, no font or asset host; after load the app requests nothing but its own same-origin files. The explicit **Send over the internet** button may load PeerJS and contact its public broker for a single transfer, and only then: it stays opt-in, carries a visible man-in-the-middle warning, disconnects as soon as the file lands, and destroys the peer so the broker keeps no record of it.
 - **Headers cannot hide the destination.** Keep `no-referrer` and zero third-party requests, but never claim the page conceals where it was loaded from; that needs a VPN, Tor or an already-installed copy.
 - **Worker use is justified, not decorative.** Only spawn one when a measurement shows UI jank; QR matrix creation is a few milliseconds, so it runs on the main thread.
 - **Protocol** is `QRS1:<session>:<index>:<total>:<base64 payload>`, frame `0` carries JSON metadata (`n` name, `t` type, `z` deflate flag, `s` bytes). Any change must update `app/src/protocol.ts` and `app/test/protocol.test.ts` together.

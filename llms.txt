@@ -9,13 +9,14 @@
 - License: MIT
 - Platform: any modern browser; installable PWA; works offline after first load
 - Cost: free, no account, no telemetry, no upload, no third-party requests
-- Privacy: after the page loads the app sends nothing; the page sets `no-referrer` for its own links. It cannot hide the destination address, DNS lookup or TLS handshake — that is a network-level matter (VPN, Tor, or an already-installed copy)
+- Privacy: unless Send over the internet is pressed, the page sends nothing after load; the page sets `no-referrer` for its own links. It cannot hide the destination address, DNS lookup or TLS handshake — that is a network-level matter (VPN, Tor, or an already-installed copy)
 
 ## What it does
 
 - Send: choose a file and get a looping QR stream on screen; export the stream as a .webm video for playback on TVs and dumb screens.
 - Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely.
-- No reader file, no peer connection and no relay: the app is Send and Receive, both devices open the same page once, and the transfer itself is a QR stream on a screen.
+- Receiver direction only: the app is Send and Receive, both devices open the same page once, and the default transfer is a QR stream on a screen with no network path.
+- Internet send (opt-in): Send → **Send over the internet** offers a one-shot link that hands the chosen file over a PeerJS data channel. It is explicitly not private (man in the middle), the warning is in the UI, and the peer disconnects and unregisters its id as soon as the receiver acknowledges the file.
 - Share a file to the app from the Android share sheet (Web Share Target).
 
 ## Protocol (v1)

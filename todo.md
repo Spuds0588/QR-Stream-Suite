@@ -11,7 +11,8 @@
 - [ ] Phase 4 — Android "Bubble" (Tauri + Rust `TcpListener` on :8080). **Deferred** — needs Android NDK/SDK + Rust cross-compile, which this environment cannot build or test, and an APK cannot be hosted on GitHub Pages. Tracked for a later pass.
 - [x] Phase 5 — SEO/AEO: JSON-LD on the app, full copy/FAQ on `about.html`, `llms.txt`, `robots.txt`, `sitemap.xml`.
 - [x] 2026-11-30 — Fix camera not starting from the Receive button (`go()` helper), promote the mini reader to a home tool, move all explanation to `about.html`, drop text sending, precache `about.html` in `qrs-v2`.
-- [x] 2026-11-30 — Removed the mini reader, the reader-handoff QR and the PeerJS handoff (MITM surface, and a file-opened reader has no camera anyway). The app is Send and Receive only; both devices load the page once and nothing is relayed. Added `no-referrer` and documented what headers cannot hide. Service worker `qrs-v5`.
+- [x] 2026-11-30 — Removed the mini reader and the reader-handoff QR (a file-opened reader has no camera anyway). Added `no-referrer` and documented what headers cannot hide.
+- [x] 2026-11-30 — PeerJS returned as an opt-in **file** send in Send: one-shot link + QR, man-in-the-middle warning under the button, receiver acks, peer destroyed and broker id unregistered when the transfer ends (30 s watchdog, and leaving the view closes it too).
 - [x] Phase 6 — Modular i18n packs (`public/i18n/*.json`), browser-language detection, RTL support. 24 packs + inline English.
 - [x] Publish on GitHub Pages from `main / root` with the built files committed; CI verifies the build matches the source.
 - [ ] Product owner: open https://spuds0588.github.io/QR-Stream-Suite/ and confirm the UI renders, the language picker loads a pack, and Send shows a moving QR code.
@@ -37,4 +38,5 @@
 - Tap **Receive** on the phone: the permission prompt should appear and the preview should show the back camera.
 - Send a small file from desktop and scan it with the phone: progress should climb and the download should appear.
 - Tap **Share reader** on Android: the share sheet should offer the tiny HTML file; send it to a phone with no network, open it from the chat/download folder, and receive the stream with it.
+- Tap **Send over the internet** on one phone, open the link on another, and confirm the file arrives and both ends close the peer ("Sent. Connection closed and the link is dead.").
 - Confirm the page installs as an app and still opens with the network off.

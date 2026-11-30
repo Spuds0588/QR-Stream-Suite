@@ -58,8 +58,12 @@ footer a{color:var(--dim)}
   <p>The app has to be opened once on each device; after that first load it works with no network at all. Open the page, then pick <b>Send</b> on one and <b>Receive</b> on the other.</p>
   <p>If a device cannot reach this address, any mirror or fork works — the whole app is a few static files. A copy saved to disk and opened directly is not useful for receiving, though: browsers grant the camera only to a secure page (https or localhost), so a phone needs the page served over https. That is a browser rule, not something the app can work around.</p>
 
+  <h2>Sending over the internet (optional)</h2>
+  <p>Next to <b>Start stream</b> there is <b>Send over the internet</b>. It offers a link, and a QR of that link, that hands the chosen file to another device over a WebRTC data channel instead of the screen.</p>
+  <p><b>This is not private in the way the QR stream is.</b> The file travels over the internet and a man in the middle can watch it. That is why the warning sits right under the button. The link is one-shot: as soon as the other device confirms it has the file, the connection closes and the peer is destroyed, which removes its id from the broker; if no confirmation arrives within 30 seconds it closes anyway. Nothing about the file is stored on any server at any point.</p>
+
   <h2>What the network can and cannot see</h2>
-  <p>After the page loads, the app sends nothing at all: no analytics, no fonts, no CDN, no upload, no third-party requests. The file you transfer never touches a server — it travels as light from one screen to one camera.</p>
+  <p>Unless you press <b>Send over the internet</b>, the app sends nothing at all: no analytics, no fonts, no CDN, no upload, no third-party requests. The file you transfer never touches a server — it travels as light from one screen to one camera.</p>
   <p>What a network operator can still see is that this device loaded this page: the destination address, the DNS lookup and the TLS handshake are all visible in the connection itself, and no header can hide them. This page sends no referrer, so following a link out from here does not reveal where you came from, and it loads nothing from anywhere else. If the destination itself is what must be hidden, use a network that hides it — a trusted VPN, Tor, or a copy of the app already installed on the device. Headers cannot do that job for you.</p>
 
   <h2>Questions</h2>
