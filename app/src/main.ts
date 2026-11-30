@@ -214,12 +214,13 @@ async function sendPeer() {
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => CODE_CHARS[b % 32]).join('');
 
-/** Each frame as a PNG at ~1000 px, so the cast page needs no QR library of its own. */
-async function castImages(): Promise<Blob[]> {
+/** Each frame as a PNG at ~1000 px, so the cast page needs no QR library of its own.
+ *  Sent as ArrayBuffers: PeerJS packs those reliably, where a Blob silently never arrives. */
+async function castImages(): Promise<ArrayBuffer[]> {
   const small = document.createElement('canvas');
   const big = document.createElement('canvas');
   const ctx = big.getContext('2d')!;
-  const out: Blob[] = [];
+  const out: ArrayBuffer[] = [];
   for (const f of frames) {
     drawQR(small, f);
     const s = Math.max(2, Math.round(1000 / small.width));
@@ -228,7 +229,7 @@ async function castImages(): Promise<Blob[]> {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, big.width, big.height);
     ctx.drawImage(small, 0, 0, big.width, big.height);
-    out.push(await new Promise<Blob>((r) => big.toBlob((b) => r(b!), 'image/png')));
+    out.push(await new Promise<Blob>((r) => big.toBlob((b) => r(b!), 'image/png')).then((b) => b.arrayBuffer()));
   }
   return out;
 }
