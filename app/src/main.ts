@@ -47,6 +47,14 @@ const fps = () => Number($<HTMLSelectElement>('#fps').value) || 2;
 function cycle() {
   clearInterval(timer);
   timer = window.setInterval(() => !paused && frames.length && drawQR(qr, frames[++idx % frames.length]), 1000 / fps());
+  stats();
+}
+
+/** Show what this speed buys: frames per second times the bytes each frame carries. */
+function stats() {
+  if (!frames.length || !chosen) return;
+  const rate = Math.max(1, Math.round(((chosen.size / frames.length) * fps()) / 1024));
+  $('#sendInfo').textContent = `${chosenName || 'file'} · ${fmtBytes(chosen.size)} · ${t('frames').replace('{n}', String(frames.length))} · ~${rate} KB/s`;
 }
 
 async function startSend() {
@@ -63,7 +71,6 @@ async function startSend() {
     $('#player').hidden = false;
     $('#picked').textContent = '';
     $('#setupInfo').textContent = '';
-    $('#sendInfo').textContent = `${name} · ${fmtBytes(data.length)} · ${t('frames').replace('{n}', String(frames.length))}`;
     drawQR(qr, frames[0]);
     cycle();
     console.log('[QR Stream] stream ready', frames.length, 'frames');
@@ -81,7 +88,7 @@ async function saveVideo() {
   const before = info.textContent;
   info.textContent = t('rendering');
   try {
-    const blob = await exportWebm(frames, 2, (i) => (info.textContent = `${Math.round((i / frames.length) * 100)}%`));
+    const blob = await exportWebm(frames, fps(), (i) => (info.textContent = `${Math.round((i / frames.length) * 100)}%`));
     if (!blob) throw new Error('MediaRecorder unsupported');
     save(blob, `${(chosenName || 'stream').replace(/\.[^.]+$/, '')}.webm`);
     info.textContent = before;
@@ -239,7 +246,9 @@ async function init() {
     paused = !paused;
     (e.currentTarget as HTMLButtonElement).textContent = t(paused ? 'resume' : 'pause');
   };
-  $<HTMLSelectElement>('#fps').onchange = cycle;
+  const fpsSel = $<HTMLSelectElement>('#fps');
+  fpsSel.value = localStorage.getItem('fps') || fpsSel.value;
+  fpsSel.onchange = () => (localStorage.setItem('fps', fpsSel.value), cycle());
   $('#video').onclick = saveVideo;
   $('#reset').onclick = resetSend;
   $('#again').onclick = startReceive;

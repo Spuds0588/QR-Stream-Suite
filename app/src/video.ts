@@ -14,7 +14,7 @@ export async function exportWebm(frames: string[], fps: number, onFrame?: (i: nu
   const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
   const mimeType = types.find((t) => MediaRecorder.isTypeSupported(t));
   if (!mimeType) return null;
-  const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2_500_000 });
+  const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: Math.min(8_000_000, 1_200_000 * fps) });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const done = new Promise<void>((r) => (rec.onstop = () => r()));

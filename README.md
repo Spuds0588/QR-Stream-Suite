@@ -17,6 +17,7 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 - **Send** a file as a looping QR stream.
 - **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
 - **Internet send (opt-in)**: **Send over the internet** hands the chosen file to another device over a PeerJS data channel, under a visible man-in-the-middle warning; the link opens a 2.4 KB receiver page rather than the app, and both ends disconnect once the file has landed.
+- **Speed control**: 1 to 30 frames per second, with an estimated KB/s readout; the receiver decodes as fast as the device allows.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
 - **Two tools only**: the home screen is Send and Receive; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
@@ -36,6 +37,14 @@ On Android, sharing a file to the installed app skips the picking step: it opens
 To skip the camera instead, press **Send over the internet**. The link it shows opens a small standalone receiver page (`peer.html`, about 2.4 KB) that connects, downloads the file, confirms back and disconnects — the receiving device never loads the full app.
 
 Keep the QR code inside the camera frame. Scan order does not matter; the app keeps whatever it catches and loops forever.
+
+## Speed
+
+The ⏱ selector sets the stream to 1, 2, 4, 8, 15 or 30 frames per second, remembered per device. Throughput is frames per second times the bytes a frame carries — about 0.5 KB each — so 8 fps is roughly 4 KB/s and 30 fps roughly 15 KB/s, before compression.
+
+The receiver does not sample on a fixed timer: it asks the camera for a decode as soon as the previous one finishes, so a faster stream is actually read instead of being skipped. What limits the real rate is the camera (a screen at 30 fps indoors tends to blur) and the decoder (`BarcodeDetector` is fast, `jsQR` on iOS costs tens of milliseconds per look). Start at 2, try 8 at short range with steady hands, and go to 15-30 when the phone is propped up or filming a monitor. If the counter stops climbing, drop the speed.
+
+Saving the stream as video uses the same rate, with the bitrate raised to match so the codes stay readable.
 
 ## Sending over the internet (opt-in)
 

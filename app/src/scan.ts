@@ -5,7 +5,7 @@ type Det = { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]> }
 /** Camera reader: native BarcodeDetector when available, jsQR everywhere else (iOS Safari). */
 export class Reader {
   private stream?: MediaStream;
-  private timer = 0;
+  private raf = 0;
   private det?: Det;
   private canvas = document.createElement('canvas');
   private stopped = false;
@@ -25,7 +25,13 @@ export class Reader {
     const BD = (window as any).BarcodeDetector;
     if (BD) try { this.det = new BD({ formats: ['qr_code'] }); } catch { this.det = undefined; }
     console.log('[Reader] started', this.det ? 'BarcodeDetector' : 'jsQR');
-    this.timer = window.setInterval(() => this.tick(), 160);
+    this.on();
+  }
+
+  /** Decode as fast as the device allows: the next look is scheduled only after the last one finished. */
+  private on() {
+    if (this.stopped) return;
+    this.tick().finally(() => !this.stopped && (this.raf = requestAnimationFrame(() => this.on())));
   }
 
   private async tick() {
@@ -35,8 +41,8 @@ export class Reader {
         for (const b of await this.det.detect(this.video)) this.onCode(b.rawValue);
         return;
       }
-      const w = this.canvas.width = Math.min(720, this.video.videoWidth || 720);
-      const h = this.canvas.height = Math.round((this.video.videoHeight || 720) * (w / (this.video.videoWidth || w)));
+      const w = this.canvas.width = Math.min(480, this.video.videoWidth || 480);
+      const h = this.canvas.height = Math.round((this.video.videoHeight || 480) * (w / (this.video.videoWidth || w)));
       const ctx = this.canvas.getContext('2d', { willReadFrequently: true })!;
       ctx.drawImage(this.video, 0, 0, w, h);
       const res = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
@@ -48,7 +54,7 @@ export class Reader {
 
   stop() {
     this.stopped = true;
-    clearInterval(this.timer);
+    cancelAnimationFrame(this.raf);
     this.stream?.getTracks().forEach((t) => t.stop());
     this.video.srcObject = null;
   }

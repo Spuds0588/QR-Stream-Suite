@@ -14,7 +14,8 @@
 ## What it does
 
 - Send: choose a file and get a looping QR stream on screen; export the stream as a .webm video for playback on TVs and dumb screens.
-- Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely.
+- Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely. The reader decodes continuously rather than on a fixed timer, so the sender's speed setting is honoured.
+- Speed: 1-30 frames per second, about 0.5 KB per frame (roughly 4 KB/s at 8 fps, 15 KB/s at 30 fps before compression); the choice is remembered per device and the video export uses the same rate.
 - Receiver direction only: the app is Send and Receive, both devices open the same page once, and the default transfer is a QR stream on a screen with no network path.
 - Internet send (opt-in): Send → **Send over the internet** offers a one-shot link that hands the chosen file over a PeerJS data channel. The link opens `peer.html`, a 2.4 KB standalone receiver that downloads the file and disconnects; the full app is not loaded on the receiving side. It is explicitly not private (man in the middle), the warning is in the UI, and both peers disconnect and unregister their ids once the file is acknowledged.
 - Android share sheet: sharing a file to the installed app opens Send with the file already selected, ready for either path.
