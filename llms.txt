@@ -1,8 +1,9 @@
 # QR Stream Suite
 
-> Offline, censorship-resistant file and text transfer. A file is compressed in the browser, split into numbered chunks and displayed as an animated sequence of QR codes. A second device scans the stream with its camera and rebuilds the file. No network path exists between the two devices.
+> Offline, censorship-resistant file transfer. A file is compressed in the browser, split into numbered chunks and displayed as an animated sequence of QR codes. A second device scans the stream with its camera and rebuilds the file. No network path exists between the two devices.
 
 - URL: https://spuds0588.github.io/QR-Stream-Suite/
+- About: https://spuds0588.github.io/QR-Stream-Suite/about.html
 - Source: https://github.com/Spuds0588/QR-Stream-Suite
 - Upstream / credit: https://github.com/hermitm0nk/qr-stream by hermitm0nk (MIT)
 - License: MIT
@@ -11,10 +12,9 @@
 
 ## What it does
 
-- Send: choose a file or paste text, get a looping QR stream on screen.
+- Send: choose a file and get a looping QR stream on screen; export the stream as a .webm video for playback on TVs and dumb screens.
 - Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely.
-- Export the stream as a .webm video for playback on TVs and dumb screens.
-- Export a tiny standalone "micro reader" HTML file that scans a stream on another device.
+- Mini reader: save a tiny standalone HTML scanner that receives a stream on another device.
 - Share a file to the app from the Android share sheet (Web Share Target).
 
 ## Protocol (v1)

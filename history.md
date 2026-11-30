@@ -24,3 +24,13 @@ Newest last. Every action or finding gets a line so the next session does not re
 - Re-verified after the restructure: `npm test` 7/7 pass, `npm run build` writes a 182,172-byte root `index.html` with zero `src/main.ts` references, `sw.js` identical to `app/public/sw.js`.
 - Live check on https://spuds0588.github.io/QR-Stream-Suite/: index 200 / 182,172 bytes, `sw.js`, `manifest.json`, `i18n/ja.json`, `i18n/ar.json`, both icons, `llms.txt`, `robots.txt`, `sitemap.xml` all 200. GitHub Actions `Verify` run 46305334162 succeeded, including the freshness gate on the committed build; `pages build and deployment` succeeded for the same commit.
 - Dev server (Vite, root `app/`, port 3000, `VITE_ALLOWED_HOSTS` from the environment) left running for the on-screen preview only; it is not part of the deliverable.
+
+## 2026-11-30
+
+- Product owner reported: receiver camera dead on a real phone (black box, no error, no permission prompt) and the mini reader nowhere to be found.
+- Root cause of the camera bug: the home **Receive** button called `show('receive')`, which only unhides the section. `startReceive()` (and therefore `getUserMedia`) was only ever called from `?mode=receive` and the *Scan another* button. Fix: all view changes go through one `go(view)` helper that starts the camera when entering Receive. No permission prompt appeared earlier because the API was never called.
+- Mini reader was only reachable as *Save reader* after a stream had started. Moved it to a first-class home tool (third card) and kept it out of the player toolbar so there is one obvious place.
+- Home is now only the tools: Send, Receive, Mini reader. Moved *How it works*, use cases, FAQ and credits into a new static `app/public/about.html` (copied to the repository root by the build, in `sitemap.xml`, linked from the footer). Dropped the duplicate copy of that copy from `index.html`, and the now-unused `#about`, `.steps`, `details`, `summary`, `.lede`, `textarea` CSS.
+- Removed pasted-text sending at the product owner's request. `encode()` is unchanged; it now always receives file bytes. Dropped the `or`, `messagePlaceholder`, `h1`, `lede` and `credit` strings.
+- Service worker bumped to `qrs-v2`: it now caches each navigation URL separately (previously every navigation wrote the index over `./`, so an offline `about.html` visit served the app) and precaches `about.html`.
+- Added the new keys `miniReader`, `miniHint`, `about`, `saved` to the inline English pack only; the 24 language packs fall back to English for those four until they are re-translated, which is the documented behaviour.

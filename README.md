@@ -1,6 +1,6 @@
 # QR Stream Suite
 
-An offline-first, censorship-resistant file and text transfer tool. A file is compressed in the browser, split into numbered chunks and displayed as an animated QR code stream. A second device scans the stream with its camera and rebuilds the file. No network path exists between the two devices: no internet, no Bluetooth, no cables, no upload.
+An offline-first, censorship-resistant file transfer tool. A file is compressed in the browser, split into numbered chunks and displayed as an animated QR code stream. A second device scans the stream with its camera and rebuilds the file. No network path exists between the two devices: no internet, no Bluetooth, no cables, no upload.
 
 **Live app:** https://spuds0588.github.io/QR-Stream-Suite/
 
@@ -13,18 +13,19 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 
 ## Features
 
-- **Send** a file or a pasted message as a looping QR stream.
+- **Send** a file as a looping QR stream.
 - **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
+- **Mini reader**: save a single tiny HTML file that scans a stream on another device.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
-- **Micro-reader**: download a single tiny HTML file that scans a stream on another device.
+- **Tools only**: the home screen is Send, Receive and Mini reader; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
 - **PWA**: installable, works offline after the first load, Android share-target support.
 - **25 languages** loaded as on-demand packs, right-to-left aware.
 - **Offline-first, no tracking**: no analytics, no CDN, no web fonts, no server calls.
 
 ## Usage
 
-1. Open the site on the sending device, choose **Send**, pick a file or paste text, press **Start stream**.
+1. Open the site on the sending device, choose **Send**, pick a file, press **Start stream**.
 2. On the receiving device open the site, choose **Receive**, and point the camera at the stream.
 3. The receiver shows progress and offers the file once every frame has been seen.
 
@@ -52,7 +53,7 @@ npm test         # protocol + real jsQR decode round-trip
 npm run build    # writes the published files to the repository root
 ```
 
-Sources live in `app/`. `npm run build` produces a self-contained `index.html` (JS and CSS inlined) at the repository root and copies `app/public/` (manifest, service worker, icons, SEO files, language packs) next to it. Those root files are committed because GitHub Pages serves this repository from `main / root`; never hand-edit them, edit `app/` and rebuild.
+Sources live in `app/`. `npm run build` produces a self-contained `index.html` (JS and CSS inlined) at the repository root and copies `app/public/` (including the static `about.html`) (manifest, service worker, icons, SEO files, language packs) next to it. Those root files are committed because GitHub Pages serves this repository from `main / root`; never hand-edit them, edit `app/` and rebuild.
 
 ## Deployment
 

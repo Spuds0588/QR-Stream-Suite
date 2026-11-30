@@ -30,6 +30,9 @@ function show(view: keyof typeof views) {
   scrollTo(0, 0);
 }
 
+/** Every view change goes through here so entering Receive always starts the camera. */
+const go = (v: 'home' | 'send' | 'receive') => (show(v), v === 'receive' && startReceive());
+
 function save(blob: Blob, name: string) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -46,14 +49,14 @@ function cycle() {
 }
 
 async function startSend() {
-  const text = $<HTMLTextAreaElement>('#text').value.trim();
-  if (!chosen && !text) return;
+  const file = chosen;
+  if (!file) return;
   $<HTMLButtonElement>('#start').disabled = true;
   $('#setupInfo').textContent = t('preparing');
   try {
-    const data = chosen ? new Uint8Array(await chosen.arrayBuffer()) : new TextEncoder().encode(text);
-    const name = chosen ? chosenName : 'message.txt';
-    frames = await encode(data, name, chosen?.type || 'text/plain');
+    const data = new Uint8Array(await file.arrayBuffer());
+    const name = chosenName || 'file';
+    frames = await encode(data, name, file.type || 'application/octet-stream');
     idx = 0;
     $('#setup').hidden = true;
     $('#player').hidden = false;
@@ -79,7 +82,7 @@ async function saveVideo() {
   try {
     const blob = await exportWebm(frames, 2, (i) => (info.textContent = `${Math.round((i / frames.length) * 100)}%`));
     if (!blob) throw new Error('MediaRecorder unsupported');
-    save(blob, `${(chosen ? chosenName : 'stream').replace(/\.[^.]+$/, '')}.webm`);
+    save(blob, `${(chosenName || 'stream').replace(/\.[^.]+$/, '')}.webm`);
     info.textContent = before;
   } catch (e) {
     console.log('[QR Stream] video export failed', e);
@@ -134,13 +137,18 @@ function resetSend() {
   clearInterval(timer);
   $('#player').hidden = true;
   $('#setup').hidden = false;
-  $<HTMLTextAreaElement>('#text').value = '';
   $<HTMLInputElement>('#file').value = '';
   $('#picked').textContent = '';
   $('#sendInfo').textContent = '';
   $('#setupInfo').textContent = '';
   $<HTMLButtonElement>('#start').disabled = false;
   $('#pause').textContent = t('pause');
+}
+
+function saveReader() {
+  const name = 'qr-stream-reader.html';
+  save(new Blob([microReader()], { type: 'text/html' }), name);
+  $('#homeInfo').textContent = `${t('saved')}: ${name}`;
 }
 
 /** Read a file handed over by the Android share sheet (service worker -> Cache API -> here). */
@@ -178,9 +186,10 @@ async function init() {
   await setLang(lang);
   sel.onchange = () => setLang(sel.value);
 
-  $('#go-send').onclick = () => show('send');
-  $('#go-receive').onclick = () => show('receive');
-  $$('[data-back]').forEach((b) => (b.onclick = () => show('home')));
+  $('#go-send').onclick = () => go('send');
+  $('#go-receive').onclick = () => go('receive');
+  $('#go-micro').onclick = saveReader;
+  $$('[data-back]').forEach((b) => (b.onclick = () => go('home')));
   $('#start').onclick = startSend;
   $('#pause').onclick = (e) => {
     paused = !paused;
@@ -188,7 +197,6 @@ async function init() {
   };
   $<HTMLSelectElement>('#fps').onchange = cycle;
   $('#video').onclick = saveVideo;
-  $('#micro').onclick = () => save(new Blob([microReader()], { type: 'text/html' }), 'qr-stream-reader.html');
   $('#reset').onclick = resetSend;
   $('#again').onclick = startReceive;
   $<HTMLInputElement>('#file').onchange = (e) => {
@@ -204,8 +212,8 @@ async function init() {
       .catch((e) => console.log('[QR Stream] sw failed', e));
 
   const mode = new URLSearchParams(location.search).get('mode');
-  if (mode === 'receive') (show('receive'), startReceive());
-  else if (mode === 'send') show('send');
+  if (mode === 'receive') go('receive');
+  else if (mode === 'send') go('send');
   else pickupShare();
 }
 

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About QR Stream Suite — Offline QR Code File Transfer</title>
+<meta name="description" content="How QR Stream Suite moves files with an animated QR code stream: no internet, no Bluetooth, no cables, no upload. Made for air-gapped machines, censorship and busy venues.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://spuds0588.github.io/QR-Stream-Suite/about.html">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+<style>
+:root{--fg:#fff;--bg:#000;--dim:#8a8a8a;--line:#2a2a2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;overflow-wrap:break-word}
+a{color:var(--fg)}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.brand{font:700 14px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.brand span{color:var(--dim)}
+main{max-width:720px;margin:0 auto;padding:24px 18px 40px}
+h1{font-size:clamp(26px,7vw,38px);line-height:1.1;letter-spacing:-.02em;margin:.2em 0 .4em}
+h2{font-size:20px;margin:1.8em 0 .6em}
+p,li{color:var(--dim)}
+.steps{padding-inline-start:20px}
+details{border-block-start:1px solid var(--line);padding:12px 0}
+details p{margin:.5em 0 0}
+summary{cursor:pointer;font-weight:600;color:var(--fg)}
+.button{display:inline-block;padding:13px 18px;border:1px solid #fff;background:#fff;color:#000;font-weight:600;text-decoration:none;margin-top:22px}
+footer{border-top:1px solid var(--line);padding:18px;color:var(--dim);font-size:13px;text-align:center}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<header><p class="brand"><a href="./" style="text-decoration:none">QR<span>Stream</span></a></p></header>
+
+<main>
+  <h1>About QR Stream Suite</h1>
+  <p>A file moves from one device to another as a sequence of QR codes on a screen, read by a camera. No network path exists between the two devices.</p>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li>The sender compresses the file in the browser with the native CompressionStream and splits it into numbered chunks.</li>
+    <li>Each chunk becomes one frame of a looping QR animation, shown on screen or saved as a .webm video.</li>
+    <li>The receiver scans with a camera in any order, keeps the chunks it catches, and rebuilds the file when the last one arrives.</li>
+  </ol>
+
+  <h2>What it is good for</h2>
+  <ul>
+    <li>Moving a document or photo between two phones with no network at all.</li>
+    <li>Getting data out of, or into, an air-gapped machine that is never connected to anything.</li>
+    <li>Sharing a schedule, map or file from a billboard or TV at an event with saturated Wi-Fi.</li>
+    <li>Handing a small tool or file to somebody who does not want to install anything or sign in.</li>
+  </ul>
+
+  <h2>Mini reader</h2>
+  <p>The mini reader is a single HTML file saved from the app. Copy it to a device that has no app installed and open it: it uses the camera and the same wire format to receive a stream, with a fraction of the code. It needs BarcodeDetector (Chrome on Android, desktop Chromium); for iOS use the full app.</p>
+
+  <h2>Questions</h2>
+  <details><summary>Does it need an internet connection?</summary><p>No. Once the page has loaded it works fully offline. The two devices never talk to each other over a network: the file travels as a sequence of QR codes on a screen, read by a camera.</p></details>
+  <details><summary>How large a file can I transfer?</summary><p>There is no hard limit, but speed is about one frame every half second, so files of a few kilobytes to a few hundred kilobytes are practical. Documents and images compress best.</p></details>
+  <details><summary>Is it private?</summary><p>Yes. Nothing is uploaded and there is no analytics. Compression and QR encoding happen in the browser on your own device.</p></details>
+  <details><summary>Does it work on iPhone?</summary><p>Yes. iOS Safari lacks the native BarcodeDetector API, so the app falls back to jsQR for scanning. The camera requires HTTPS, which GitHub Pages provides.</p></details>
+  <details><summary>Can I send a file to an air-gapped computer?</summary><p>Yes. Open the page on the air-gapped machine, point a phone camera at its screen, and scan the stream to move data out; or play a saved .webm video of the stream on any screen.</p></details>
+
+  <h2>Credits</h2>
+  <p>QR Stream Suite is based on the open-source <a href="https://github.com/hermitm0nk/qr-stream">QR Stream</a> project by <a href="https://github.com/hermitm0nk">hermitm0nk</a>, which pioneered the browser-to-camera animated QR transfer this app builds on. Thank you.</p>
+
+  <a class="button" href="./">Open the app</a>
+</main>
+
+<footer>MIT · No tracking · <a href="https://github.com/Spuds0588/QR-Stream-Suite">Source</a></footer>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* QR Stream Suite service worker — offline shell + Android share-target intercept. */
-const V = 'qrs-v1';
+const V = 'qrs-v2';
 const SHARE = 'qrs-share';
-const SHELL = ['./', './manifest.json', './icons/icon-192.png'];
+const SHELL = ['./', './about.html', './manifest.json', './icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -31,8 +31,8 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
-        .then((res) => (caches.open(V).then((c) => c.put('./', res.clone())), res))
-        .catch(() => caches.match('./')),
+        .then((res) => (caches.open(V).then((c) => c.put(req, res.clone())), res))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('./'))),
     );
     return;
   }
