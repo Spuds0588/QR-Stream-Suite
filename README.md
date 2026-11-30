@@ -15,11 +15,11 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 ## Features
 
 - **Send** a file as a looping QR stream.
-- **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
+- **Receive** with the camera in any scan order, tolerating dropped and duplicate frames. The collector holds several streams at once, so joining mid-loop, losing the metadata frame for a while, or catching a frame from a different sender never erases the progress already made.
 - **Internet send (opt-in)**: **Send over the internet** hands the chosen file to another device over a PeerJS data channel, under a visible man-in-the-middle warning; the link opens a 2.4 KB receiver page rather than the app, and both ends disconnect once the file has landed.
 - **As fast as it goes**: a fixed 15 fps stream (~7 KB/s) with no speed settings; the receiver decodes continuously and skips frames it cannot catch, because the loop repeats.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
-- **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
+- **Video export and share**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder` and hand it to the device's share sheet (AirDrop, Quick Share, a chat app), falling back to a download where the browser cannot share files.
 - **Two tools only**: the home screen is Send and Receive; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
 - **Android share sheet**: share a file to QR Stream from any app and it opens in Send with the file already picked, so the only choice left is stream or link.
 - **PWA**: installable, works offline after the first load.

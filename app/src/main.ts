@@ -17,7 +17,6 @@ let reader: Reader | null = null;
 let frames: string[] = [];
 let idx = 0;
 let timer = 0;
-let paused = false;
 let busy = false;
 let chosen: Blob | null = null;
 let chosenName = '';
@@ -49,7 +48,7 @@ const RATE = 15;
 
 function cycle() {
   clearInterval(timer);
-  timer = window.setInterval(() => !paused && frames.length && drawQR(qr, frames[++idx % frames.length]), 1000 / RATE);
+  timer = window.setInterval(() => frames.length && drawQR(qr, frames[++idx % frames.length]), 1000 / RATE);
   stats();
 }
 
@@ -84,7 +83,8 @@ async function startSend() {
   }
 }
 
-async function saveVideo() {
+/** Render the stream to a video and hand it to the device's own share sheet, downloading it if there is none. */
+async function shareVideo() {
   if (busy) return;
   busy = true;
   const info = $('#sendInfo');
@@ -93,13 +93,18 @@ async function saveVideo() {
   try {
     const blob = await exportWebm(frames, RATE, (i) => (info.textContent = `${Math.round((i / frames.length) * 100)}%`));
     if (!blob) throw new Error('MediaRecorder unsupported');
-    save(blob, `${(chosenName || 'stream').replace(/\.[^.]+$/, '')}.webm`);
     info.textContent = before;
+    const name = `${(chosenName || 'stream').replace(/\.[^.]+$/, '')}.webm`;
+    const file = new File([blob], name, { type: 'video/webm' });
+    if (navigator.canShare?.({ files: [file] })) return void (await navigator.share({ files: [file], title: name }));
+    save(blob, name);
   } catch (e) {
-    console.log('[QR Stream] video export failed', e);
+    if ((e as Error).name === 'AbortError') return;
+    console.log('[QR Stream] video share failed', e);
     info.textContent = `${t('error')}: ${(e as Error).message}`;
+  } finally {
+    busy = false;
   }
-  busy = false;
 }
 
 async function startReceive() {
@@ -144,7 +149,7 @@ async function finish() {
 }
 
 function resetSend() {
-  (frames = []), (idx = 0), (chosen = null), (chosenName = ''), (paused = false);
+  (frames = []), (idx = 0), (chosen = null), (chosenName = '');
   clearInterval(timer);
   $('#player').hidden = true;
   $('#setup').hidden = false;
@@ -153,7 +158,6 @@ function resetSend() {
   $('#sendInfo').textContent = '';
   $('#setupInfo').textContent = '';
   $<HTMLButtonElement>('#start').disabled = false;
-  $('#pause').textContent = t('pause');
 }
 
 /** Drop the peer: closes the channel and unregisters the id so the broker keeps nothing. */
@@ -245,11 +249,7 @@ async function init() {
   $('#go-receive').onclick = () => go('receive');
   $$('[data-back]').forEach((b) => (b.onclick = () => go('home')));
   $('#start').onclick = startSend;
-  $('#pause').onclick = (e) => {
-    paused = !paused;
-    (e.currentTarget as HTMLButtonElement).textContent = t(paused ? 'resume' : 'pause');
-  };
-  $('#video').onclick = saveVideo;
+  $('#video').onclick = shareVideo;
   $('#reset').onclick = resetSend;
   $('#again').onclick = startReceive;
   $('#peer-send').onclick = sendPeer;

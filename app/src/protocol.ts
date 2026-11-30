@@ -42,36 +42,57 @@ export async function encode(data: Uint8Array, name: string, type: string): Prom
   return frames;
 }
 
-/** Order-tolerant, duplicate-tolerant frame collector. */
-export class Collector {
-  sid = '';
-  n = 0;
-  meta: Meta | null = null;
-  frames = new Map<number, string>();
+type Session = { n: number; frames: Map<number, string>; meta: Meta | null };
+const full = (s: Session) => !!s.meta && s.frames.size === s.n + 1;
 
-  /** Feed a scanned string. Returns true when the transfer is complete. */
+/** Order-tolerant, duplicate-tolerant frame collector.
+ *  It keeps a few streams at once instead of letting a stray frame from another sender
+ *  (or a restart of the same one) wipe what has already been caught: the loop refills the
+ *  gaps, so joining mid-loop, out of order, or losing the metadata frame for a while is fine. */
+export class Collector {
+  private all = new Map<string, Session>();
+
+  /** The stream with the most frames caught so far. */
+  private get cur(): Session | null {
+    let best: Session | null = null;
+    for (const s of this.all.values()) if (!best || s.frames.size >= best.frames.size) best = s;
+    return best;
+  }
+
+  get n() { return this.cur?.n ?? 0; }
+  get meta() { return this.cur?.meta ?? null; }
+
+  /** Feed a scanned string. Returns true when some stream is complete. */
   add(text: string) {
     const f = parse(text);
     if (!f) return false;
-    if (f.sid !== this.sid) (this.sid = f.sid), (this.n = f.n), this.frames.clear(), (this.meta = null);
-    if (this.frames.has(f.i)) return this.done;
-    this.frames.set(f.i, f.p);
-    if (f.i === 0) this.meta = JSON.parse(new TextDecoder().decode(unb64(f.p)));
+    let s = this.all.get(f.sid);
+    if (!s) {
+      if (this.all.size > 3) this.all.delete(this.all.keys().next().value!);
+      s = { n: f.n, frames: new Map(), meta: null };
+      this.all.set(f.sid, s);
+    }
+    s.n = f.n;
+    if (s.frames.has(f.i)) return this.done;
+    s.frames.set(f.i, f.p);
+    if (f.i === 0) s.meta = JSON.parse(new TextDecoder().decode(unb64(f.p)));
     return this.done;
   }
 
-  get got() { return Math.max(0, this.frames.size - 1); }
-  get done() { return !!this.meta && this.frames.size === this.n + 1; }
+  get got() { return Math.max(0, (this.cur?.frames.size ?? 1) - 1); }
+  get done() { return [...this.all.values()].some(full); }
 
+  /** The newest completed stream wins: a restarted sender should not be answered with the old file. */
   async result() {
-    const joined = Array.from({ length: this.n }, (_, i) => this.frames.get(i + 1) ?? '').join('');
+    const s = [...this.all.values()].filter(full).pop() ?? this.cur!;
+    const joined = Array.from({ length: s.n }, (_, i) => s.frames.get(i + 1) ?? '').join('');
     let bytes = unb64(joined);
-    if (this.meta!.z) bytes = await inflate(bytes);
-    const meta = this.meta!;
+    if (s.meta!.z) bytes = await inflate(bytes);
+    const meta = s.meta!;
     return { blob: new Blob([bytes as unknown as BlobPart], { type: meta.t }), name: meta.n, size: meta.s, isText: meta.t.startsWith('text/') || /\.(txt|md|json|csv|html|xml|svg)$/i.test(meta.n) };
   }
 
-  reset() { this.sid = ''; this.n = 0; this.frames.clear(); this.meta = null; }
+  reset() { this.all.clear(); }
 }
 
 export const fmtBytes = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`);

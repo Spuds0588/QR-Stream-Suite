@@ -60,6 +60,31 @@ describe('send -> receive', () => {
     expect(c.done).toBe(true);
     expect((await c.result()).size).toBe(0);
   });
+
+  it('completes when it joins in the middle of the loop', async () => {
+    const data = rand(5000);
+    const frames = await encode(data, 'mid.bin', 'application/octet-stream');
+    const c = new Collector();
+    const half = Math.floor(frames.length / 2);
+    [...frames.slice(half), ...frames.slice(0, half)].forEach((f) => c.add(f));
+    expect(c.done).toBe(true);
+    expect(new Uint8Array(await (await c.result()).blob.arrayBuffer())).toEqual(data);
+  });
+
+  it('keeps progress when another stream cuts in', async () => {
+    const data = rand(3000);
+    const a = await encode(data, 'a.bin', 'application/octet-stream');
+    const b = await encode(new TextEncoder().encode('x'), 'b.txt', 'text/plain');
+    const c = new Collector();
+    a.slice(0, 3).forEach((f) => c.add(f));
+    expect(c.got).toBe(2);
+    c.add(b[0]);
+    expect(c.got).toBe(2);
+    a.forEach((f) => c.add(f));
+    expect(c.done).toBe(true);
+    expect((await c.result()).name).toBe('a.bin');
+    expect(new Uint8Array(await (await c.result()).blob.arrayBuffer())).toEqual(data);
+  });
 });
 
 describe('QR path', () => {
