@@ -31,7 +31,7 @@ function show(view: keyof typeof views) {
   Object.entries(views).forEach(([k, el]) => (el.hidden = k !== view));
   if (view !== 'receive') (reader?.stop(), (reader = null));
   if (view !== 'send') (clearInterval(timer), (timer = 0));
-  if (view === 'reader') (drawQR($<HTMLCanvasElement>('#readerQr'), readerHref()), ($('#readerUrl').textContent = readerHref()));
+  if (view === 'reader') (drawQR($<HTMLCanvasElement>('#readerQr'), readerHref()), ($('#readerUrl').textContent = readerHref()), ($('#readerInfo').textContent = ''));
   scrollTo(0, 0);
 }
 
@@ -164,7 +164,7 @@ const readerFile = () => new File([microReader()], 'qr-stream-reader.html', { ty
 
 function saveReader() {
   save(readerFile(), 'qr-stream-reader.html');
-  $('#homeInfo').textContent = `${t('saved')}: qr-stream-reader.html`;
+  $('#readerInfo').textContent = `${t('saved')}: qr-stream-reader.html`;
 }
 
 /** Pass the same tiny file over the device's own sharing (AirDrop, Quick Share, Bluetooth, chat). */
