@@ -5,6 +5,7 @@ import { Reader } from './scan';
 import { exportWebm } from './video';
 import { microReader } from './micro';
 import { applyI18n, detectLang, LANGS, loadLang, t } from './i18n';
+import { loadPeer, peerFromHash, peerLink } from './peer';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const $$ = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
@@ -23,6 +24,7 @@ let chosen: Blob | null = null;
 let chosenName = '';
 let col = new Collector();
 let phase = 0;
+let host: any = null;
 
 /** The one fixed QR that puts a device with no app straight into Receive mode. */
 const readerHref = () => new URL('?mode=receive', location.href).href;
@@ -32,6 +34,7 @@ function show(view: keyof typeof views) {
   if (view !== 'receive') (reader?.stop(), (reader = null));
   if (view !== 'send') (clearInterval(timer), (timer = 0));
   if (view === 'reader') (drawQR($<HTMLCanvasElement>('#readerQr'), readerHref()), ($('#readerUrl').textContent = readerHref()), ($('#readerInfo').textContent = ''));
+  else closePeer();
   scrollTo(0, 0);
 }
 
@@ -179,6 +182,73 @@ async function shareReader() {
   saveReader();
 }
 
+/** Close an open internet handoff and put the button back. */
+function closePeer() {
+  if (!host) return;
+  host.destroy();
+  host = null;
+  $('#peerQr').hidden = true;
+  $('#peerInfo').textContent = '';
+  $('#peer-share').textContent = t('peerShare');
+}
+
+/** Internet backup: send the same tiny reader over a PeerJS data channel instead of a QR. */
+async function sharePeer() {
+  const info = $('#peerInfo');
+  if (host) return closePeer();
+  info.textContent = t('connecting');
+  try {
+    const Peer = await loadPeer();
+    host = new Peer();
+    host.on('open', (id: string) => {
+      drawQR($<HTMLCanvasElement>('#peerQr'), peerLink(location.href, id));
+      $('#peerQr').hidden = false;
+      $('#peer-share').textContent = t('peerStop');
+      info.textContent = `${t('peerWaiting')}\n${peerLink(location.href, id)}`;
+      console.log('[QR Stream] peer open', id);
+    });
+    host.on('connection', (conn: any) =>
+      conn.on('open', () => {
+        conn.send({ name: 'qr-stream-reader.html', html: microReader() });
+        info.textContent = t('peerSent');
+        console.log('[QR Stream] reader sent to a peer');
+        setTimeout(closePeer, 1200);
+      }),
+    );
+    host.on('error', (e: any) => (console.log('[QR Stream] peer error', e?.type ?? e), (info.textContent = t('peerOffline')), closePeer()));
+  } catch (e) {
+    console.log('[QR Stream] peerjs unavailable', e);
+    info.textContent = t('peerOffline');
+    closePeer();
+  }
+}
+
+/** Opened from a `#peer=<id>` link: take the reader off the data channel and save it. */
+async function receivePeer(id: string) {
+  show('reader');
+  const info = $('#peerInfo');
+  info.textContent = t('connecting');
+  try {
+    const Peer = await loadPeer();
+    const p = new Peer();
+    p.on('open', () => {
+      const conn = p.connect(id);
+      conn.on('data', (d: any) => {
+        if (!d?.html) return;
+        save(new Blob([d.html], { type: 'text/html' }), d.name || 'qr-stream-reader.html');
+        info.textContent = t('peerReceived');
+        console.log('[QR Stream] reader received from a peer');
+        p.destroy();
+      });
+      conn.on('error', () => (info.textContent = t('peerOffline'), p.destroy()));
+    });
+    p.on('error', (e: any) => (console.log('[QR Stream] peer error', e?.type ?? e), (info.textContent = t('peerOffline')), p.destroy()));
+  } catch (e) {
+    console.log('[QR Stream] peerjs unavailable', e);
+    info.textContent = t('peerOffline');
+  }
+}
+
 /** Read a file handed over by the Android share sheet (service worker -> Cache API -> here). */
 async function pickupShare() {
   if (!new URLSearchParams(location.search).has('shared')) return;
@@ -219,6 +289,7 @@ async function init() {
   $('#go-reader').onclick = () => go('reader');
   $('#share-reader').onclick = shareReader;
   $('#save-reader').onclick = saveReader;
+  $('#peer-share').onclick = sharePeer;
   $('#phaseBtn').onclick = () => ((phase = 1 - phase), showPhase());
   $$('[data-back]').forEach((b) => (b.onclick = () => go('home')));
   $('#start').onclick = startSend;
@@ -243,8 +314,10 @@ async function init() {
       .catch((e) => console.log('[QR Stream] sw failed', e));
 
   const mode = new URLSearchParams(location.search).get('mode');
+  const peerId = peerFromHash(location.hash);
   if (mode === 'receive') go('receive');
   else if (mode === 'send') go('send');
+  else if (peerId) receivePeer(peerId);
   else pickupShare();
 }
 

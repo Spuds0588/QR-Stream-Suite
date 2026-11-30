@@ -12,6 +12,8 @@
 - [x] Phase 5 — SEO/AEO: JSON-LD on the app, full copy/FAQ on `about.html`, `llms.txt`, `robots.txt`, `sitemap.xml`.
 - [x] 2026-11-30 — Fix camera not starting from the Receive button (`go()` helper), promote the mini reader to a home tool, move all explanation to `about.html`, drop text sending, precache `about.html` in `qrs-v2`.
 - [x] 2026-11-30 — Reader handoff: one fixed reader QR (`./?mode=receive`) shown as step 1 of every send, then the file stream as step 2; home **Reader** view with `Share reader` (Web Share files) and `Save file`. Service worker `qrs-v3`.
+- [x] 2026-11-30 — PeerJS internet backup: **Reader → Share over the internet** sends the tiny reader over a data channel (lib lazy-loaded as `peer-lib.js`); `#peer=<id>` receives it. Service worker `qrs-v4`.
+- [ ] Known limit, documented on `about.html`: a reader saved to disk has no camera (secure-context rule), so the hosted app is the only no-install camera path on phones.
 - [x] Phase 6 — Modular i18n packs (`public/i18n/*.json`), browser-language detection, RTL support. 24 packs + inline English.
 - [x] Publish on GitHub Pages from `main / root` with the built files committed; CI verifies the build matches the source.
 - [ ] Product owner: open https://spuds0588.github.io/QR-Stream-Suite/ and confirm the UI renders, the language picker loads a pack, and Send shows a moving QR code.
@@ -37,5 +39,6 @@
 - Tap **Receive** on the phone: the permission prompt should appear and the preview should show the back camera.
 - Send a small file from desktop and scan it with the phone: progress should climb and the download should appear.
 - Open **Reader** on a second phone and scan its QR with a third device's camera: the app should open on the stream view with the camera running.
+- Tap **Share over the internet** on one phone, then open the `#peer=…` link it shows on another device: the reader file should arrive.
 - Tap **Share reader** on Android: the share sheet should offer the tiny HTML file; send it to a phone with no network, open it from the chat/download folder, and receive the stream with it.
 - Confirm the page installs as an app and still opens with the network off.

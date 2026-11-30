@@ -11,11 +11,14 @@ QR Stream Suite is based on the open-source **[QR Stream](https://github.com/her
 
 The micro-reader idea and the "show a QR stream on a dumb screen" workflow also follow their design notes.
 
+The optional internet handoff uses [PeerJS](https://peerjs.com/) (MIT), by the PeerJS contributors.
+
 ## Features
 
 - **Send** a file as a looping QR stream.
 - **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
 - **Reader handoff**: every send opens with one fixed QR that loads the app in Receive mode on the other device; the same tiny HTML reader can be shared or saved for a device with no network at all.
+- **Internet backup (optional)**: **Reader → Share over the internet** hands that same reader file to a device over a PeerJS data channel, for when a QR cannot be scanned or the repository is blocked but the app is reachable somewhere.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
 - **Tools only**: the home screen is Send, Receive and Reader; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
@@ -30,6 +33,14 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 3. Press **Show file stream** and point the receiving camera at the animated stream. The receiver shows progress and offers the file once every frame has been seen.
 
 Keep the QR code inside the camera frame. Scan order does not matter; the app keeps whatever it catches and loops forever.
+
+## Internet backup (PeerJS)
+
+`Reader → Share over the internet` loads PeerJS (a separate 87 KB file, fetched and cached only when the button is pressed) and opens a peer-to-peer data channel, then sends the same reader file over it. The link and QR it shows contain only a temporary peer id; nothing about the file you are transferring ever goes near it.
+
+This exists for two situations: pointing a camera across a distance is awkward, and the repository may be blocked or taken down in some networks. Any reachable copy of the app — a mirror, a fork, an installed PWA — can join, so a handoff keeps working when the original URL does not. It cannot bootstrap a device that has never loaded the app at all; use the QR for that.
+
+PeerJS's public broker is the only server this app ever contacts, and only when that button is pressed. PeerJS is MIT licensed.
 
 ## How it works
 
@@ -53,7 +64,7 @@ npm test         # protocol + real jsQR decode round-trip
 npm run build    # writes the published files to the repository root
 ```
 
-Sources live in `app/`. `npm run build` produces a self-contained `index.html` (JS and CSS inlined) at the repository root and copies `app/public/` (including the static `about.html`) (manifest, service worker, icons, SEO files, language packs) next to it. Those root files are committed because GitHub Pages serves this repository from `main / root`; never hand-edit them, edit `app/` and rebuild.
+`peer-lib.js` is copied from `node_modules/peerjs` by `npm run build` and committed; do not edit it. Sources live in `app/`. `npm run build` produces a self-contained `index.html` (JS and CSS inlined) at the repository root and copies `app/public/` (including the static `about.html`) (manifest, service worker, icons, SEO files, language packs) next to it. Those root files are committed because GitHub Pages serves this repository from `main / root`; never hand-edit them, edit `app/` and rebuild.
 
 ## Deployment
 

@@ -15,6 +15,7 @@
 - Send: choose a file and get a looping QR stream on screen; export the stream as a .webm video for playback on TVs and dumb screens.
 - Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely.
 - Reader handoff: a send opens with one fixed QR that loads the app in Receive mode on the other device; a tiny standalone HTML scanner can be shared or saved for a device with no network at all.
+- Internet backup: Reader → Share over the internet sends the same standalone reader over a PeerJS peer-to-peer data channel (optional, loaded on demand), so a handoff survives a blocked or taken-down repository as long as both devices can reach some copy of the app. The QR stream remains the no-network path.
 - Share a file to the app from the Android share sheet (Web Share Target).
 
 ## Protocol (v1)
