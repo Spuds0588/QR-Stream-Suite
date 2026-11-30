@@ -63,4 +63,6 @@ Newest last. Every action or finding gets a line so the next session does not re
 - Receiver side is a `#peer=<id>` link (fresh load or `hashchange`), which saves the file and acknowledges; it never opens the camera view. Both directions destroy their peer as soon as they are done.
 - AGENTS.md's no-relay rule was narrowed to match the decision: QR is the default path, and the peer path is the one deliberate, warned, opt-in exception that must tear itself down.
 - `tsc` initially rejected passing an `ArrayBufferView` into the receiver's Blob/ArrayBuffer handler; the handler now takes only the two shapes PeerJS actually delivers instead of casting.
+- Verified the peer send on live in a real Chromium: the warning paragraph renders under the button, pressing it produced `#peer=7386ab18…` plus its QR, and a scripted receiver got `check.txt`, 24 bytes, `text/plain`; on the ack the host showed "Sent. Connection closed and the link is dead.", hid the QR and restored the button, which only happens after `peer.destroy()`.
+- Note for future tests: the app's own receiver calls `save()`, which opens the browser's download dialog in the headed cloud browser and hangs Playwright calls on that tab. Verify the receiving-side save with a scripted peer instead of the UI, or accept the dialog.
 - Service worker bumped to `qrs-v5`.
