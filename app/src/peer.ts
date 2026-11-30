@@ -1,8 +1,9 @@
 /** PeerJS is fetched from its own asset only when someone picks the internet path,
  *  so the offline app never pays for it. The broker is the only server we ever touch. */
 
+/** A link to the tiny receiver page, not the full app: it connects, downloads and disconnects. */
 export const peerLink = (base: string, id: string) => {
-  const u = new URL(base);
+  const u = new URL('peer.html', base);
   u.hash = `peer=${id}`;
   return u.href;
 };

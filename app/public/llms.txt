@@ -16,7 +16,8 @@
 - Send: choose a file and get a looping QR stream on screen; export the stream as a .webm video for playback on TVs and dumb screens.
 - Receive: point a camera at the stream; frames may be scanned in any order and duplicated freely.
 - Receiver direction only: the app is Send and Receive, both devices open the same page once, and the default transfer is a QR stream on a screen with no network path.
-- Internet send (opt-in): Send → **Send over the internet** offers a one-shot link that hands the chosen file over a PeerJS data channel. It is explicitly not private (man in the middle), the warning is in the UI, and the peer disconnects and unregisters its id as soon as the receiver acknowledges the file.
+- Internet send (opt-in): Send → **Send over the internet** offers a one-shot link that hands the chosen file over a PeerJS data channel. The link opens `peer.html`, a 2.4 KB standalone receiver that downloads the file and disconnects; the full app is not loaded on the receiving side. It is explicitly not private (man in the middle), the warning is in the UI, and both peers disconnect and unregister their ids once the file is acknowledged.
+- Android share sheet: sharing a file to the installed app opens Send with the file already selected, ready for either path.
 - Share a file to the app from the Android share sheet (Web Share Target).
 
 ## Protocol (v1)

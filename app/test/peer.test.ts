@@ -4,7 +4,7 @@ import { peerFromHash, peerLink } from '../src/peer';
 describe('peer handoff link', () => {
   it('builds a link and reads the peer id back', () => {
     const link = peerLink('https://example.com/app/?mode=send#old', 'ab12-cd34');
-    expect(link).toBe('https://example.com/app/?mode=send#peer=ab12-cd34');
+    expect(link).toBe('https://example.com/app/peer.html#peer=ab12-cd34');
     expect(peerFromHash(new URL(link).hash)).toBe('ab12-cd34');
   });
 

@@ -4,7 +4,7 @@ import { drawQR } from './qr';
 import { Reader } from './scan';
 import { exportWebm } from './video';
 import { applyI18n, detectLang, LANGS, loadLang, t } from './i18n';
-import { dropPeer, loadPeer, peerFromHash, peerLink } from './peer';
+import { dropPeer, loadPeer, peerLink } from './peer';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const $$ = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
@@ -195,37 +195,6 @@ async function sendPeer() {
   }
 }
 
-/** Opened from a `#peer=<id>` link: take the file off the data channel and save it. */
-async function receivePeer(id: string) {
-  show('home');
-  const info = $('#homeInfo');
-  info.textContent = t('peerConnecting');
-  let meta: any = null;
-  try {
-    const Peer = await loadPeer();
-    const p = new Peer();
-    p.on('open', () => {
-      const conn = p.connect(id);
-      const take = async (raw: Blob | ArrayBuffer) => {
-        const buf = raw instanceof Blob ? await raw.arrayBuffer() : raw;
-        if (meta) (save(new Blob([buf as unknown as BlobPart], { type: meta.type }), meta.name), (info.textContent = `${t('peerSaved')}: ${meta.name}`));
-        conn.send('ok');
-        console.log('[QR Stream] peer received', meta?.name, buf.byteLength);
-        dropPeer(p);
-      };
-      conn.on('data', (d: any) => {
-        if (d && typeof d === 'object' && 'name' in d && 'size' in d) meta = d;
-        else if (d instanceof Blob || d instanceof ArrayBuffer) void take(d);
-      });
-      conn.on('error', () => ((info.textContent = t('peerFail')), dropPeer(p)));
-    });
-    p.on('error', (e: any) => (console.log('[QR Stream] peer error', e?.type ?? e), (info.textContent = t('peerFail')), dropPeer(p)));
-  } catch (e) {
-    console.log('[QR Stream] peerjs unavailable', e);
-    info.textContent = t('peerFail');
-  }
-}
-
 /** Read a file handed over by the Android share sheet (service worker -> Cache API -> here). */
 async function pickupShare() {
   if (!new URLSearchParams(location.search).has('shared')) return;
@@ -239,6 +208,7 @@ async function pickupShare() {
     chosen = await res.blob();
     chosenName = decodeURIComponent(keys[0].url.split('/').pop() || 'shared');
     $('#picked').textContent = `${t('sharedFile').replace('{n}', chosenName)} · ${fmtBytes(chosen.size)}`;
+    history.replaceState(null, '', './');
     show('send');
   } catch (e) {
     console.log('[QR Stream] share pickup failed', e);
@@ -287,14 +257,9 @@ async function init() {
       .catch((e) => console.log('[QR Stream] sw failed', e));
 
   const mode = new URLSearchParams(location.search).get('mode');
-  const peerId = peerFromHash(location.hash);
   if (mode === 'receive') go('receive');
   else if (mode === 'send') go('send');
-  else if (peerId) receivePeer(peerId);
   else pickupShare();
-
-  // A link opened in a tab that already runs the app is a hash change, not a reload.
-  addEventListener('hashchange', () => peerFromHash(location.hash) && receivePeer(peerFromHash(location.hash)));
 }
 
 init();

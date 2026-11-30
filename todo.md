@@ -12,6 +12,7 @@
 - [x] Phase 5 — SEO/AEO: JSON-LD on the app, full copy/FAQ on `about.html`, `llms.txt`, `robots.txt`, `sitemap.xml`.
 - [x] 2026-11-30 — Fix camera not starting from the Receive button (`go()` helper), promote the mini reader to a home tool, move all explanation to `about.html`, drop text sending, precache `about.html` in `qrs-v2`.
 - [x] 2026-11-30 — Removed the mini reader and the reader-handoff QR (a file-opened reader has no camera anyway). Added `no-referrer` and documented what headers cannot hide.
+- [x] 2026-11-30 — Peer links now open a standalone 2.4 KB receiver (`peer.html`) instead of the app, and an Android share lands in Send with the file already picked (URL restored after pickup). Service worker `qrs-v6`.
 - [x] 2026-11-30 — PeerJS returned as an opt-in **file** send in Send: one-shot link + QR, man-in-the-middle warning under the button, receiver acks, peer destroyed and broker id unregistered when the transfer ends (30 s watchdog, and leaving the view closes it too).
 - [x] Phase 6 — Modular i18n packs (`public/i18n/*.json`), browser-language detection, RTL support. 24 packs + inline English.
 - [x] Publish on GitHub Pages from `main / root` with the built files committed; CI verifies the build matches the source.
@@ -39,4 +40,5 @@
 - Send a small file from desktop and scan it with the phone: progress should climb and the download should appear.
 - Tap **Share reader** on Android: the share sheet should offer the tiny HTML file; send it to a phone with no network, open it from the chat/download folder, and receive the stream with it.
 - Tap **Send over the internet** on one phone, open the link on another, and confirm the file arrives and both ends close the peer ("Sent. Connection closed and the link is dead.").
+- Android: share a photo or document from another app to QR Stream and confirm it opens in Send with the file already picked, ready for stream or link.
 - Confirm the page installs as an app and still opens with the network off.

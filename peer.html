@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Receiving over the internet — QR Stream</title>
+<style>html{height:100%}body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}p{margin:0 0 14px}a{color:#8a8a8a}</style>
+</head>
+<body>
+<main>
+  <p id="s">Connecting…</p>
+  <p><a href="./">Open QR Stream</a></p>
+</main>
+<script src="./peer-lib.js"></script>
+<script>
+/* One-shot receiver: connect, take the file, download it, acknowledge, disconnect. */
+var s = document.getElementById('s'), meta = null, id = (location.hash.match(/peer=([\w-]+)/) || [])[1], say = function (m) { s.textContent = m; };
+if (!id) say('This link is incomplete. Ask the sender for a new one.');
+else if (!window.Peer) say('Could not load the transfer code. Check the network, or use the QR stream.');
+else {
+  var p = new Peer(), timer;
+  p.on('open', function () {
+    var c = p.connect(id);
+    timer = setTimeout(function () { say('The sender gave up on this link. Ask for a new one.'); p.destroy(); }, 60000);
+    c.on('data', function (d) {
+      if (d && typeof d === 'object' && 'name' in d && 'size' in d) return void (meta = d);
+      if (!(d instanceof ArrayBuffer) && !(d instanceof Blob)) return;
+      Promise.resolve(d instanceof Blob ? d.arrayBuffer() : d).then(function (buf) {
+        if (!meta) return say('Transfer failed. Ask the sender to try again.');
+        clearTimeout(timer);
+        var a = document.createElement('a'), u = URL.createObjectURL(new Blob([buf], { type: meta.type }));
+        a.href = u, a.download = meta.name, a.click();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+        c.send('ok');
+        say('Saved ' + meta.name + ' — it should be in your downloads.');
+        p.destroy();
+      });
+    });
+    c.on('error', function () { say('Connection failed. Ask the sender for a new link.'); p.destroy(); });
+  });
+  p.on('error', function () { say('Could not reach the broker. Check the network, or use the QR stream.'); p.destroy(); });
+}
+</script>
+</body>
+</html>

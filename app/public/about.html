@@ -60,6 +60,7 @@ footer a{color:var(--dim)}
 
   <h2>Sending over the internet (optional)</h2>
   <p>Next to <b>Start stream</b> there is <b>Send over the internet</b>. It offers a link, and a QR of that link, that hands the chosen file to another device over a WebRTC data channel instead of the screen.</p>
+  <p>The link opens a small page of its own, a couple of kilobytes, not the whole app: it connects, downloads the file, confirms back to the sender and disconnects. On Android you can also share a file straight to QR Stream from another app; it opens in Send with the file already chosen.</p>
   <p><b>This is not private in the way the QR stream is.</b> The file travels over the internet and a man in the middle can watch it. That is why the warning sits right under the button. The link is one-shot: as soon as the other device confirms it has the file, the connection closes and the peer is destroyed, which removes its id from the broker; if no confirmation arrives within 30 seconds it closes anyway. Nothing about the file is stored on any server at any point.</p>
 
   <h2>What the network can and cannot see</h2>

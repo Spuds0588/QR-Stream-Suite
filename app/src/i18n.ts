@@ -30,8 +30,6 @@ const en: Record<string, string> = {
   peerWaiting: 'Waiting for the other device to open the link',
   peerSending: 'Sending the file…',
   peerDone: 'Sent. Connection closed and the link is dead.',
-  peerConnecting: 'Receiving a file over the internet…',
-  peerSaved: 'Saved',
   peerFail: 'Peer link failed. Use the QR stream instead.',
 };
 
