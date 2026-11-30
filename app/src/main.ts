@@ -4,7 +4,7 @@ import { drawQR } from './qr';
 import { Reader } from './scan';
 import { exportWebm } from './video';
 import { applyI18n, detectLang, LANGS, loadLang, t } from './i18n';
-import { dropPeer, loadPeer, peerLink } from './peer';
+import { castLink, dropPeer, loadPeer, peerLink } from './peer';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const $$ = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
@@ -22,11 +22,12 @@ let chosen: Blob | null = null;
 let chosenName = '';
 let col = new Collector();
 let host: any = null;
+let cast: any = null;
 
 function show(view: keyof typeof views) {
   Object.entries(views).forEach(([k, el]) => (el.hidden = k !== view));
   if (view !== 'receive') (reader?.stop(), (reader = null));
-  if (view !== 'send') (clearInterval(timer), (timer = 0), closePeer());
+  if (view !== 'send') (clearInterval(timer), (timer = 0), closePeer(), castStop());
   scrollTo(0, 0);
 }
 
@@ -209,6 +210,73 @@ async function sendPeer() {
   }
 }
 
+/** Four unambiguous characters: the code someone types on the big screen. */
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => CODE_CHARS[b % 32]).join('');
+
+/** Each frame as a PNG at ~1000 px, so the cast page needs no QR library of its own. */
+async function castImages(): Promise<Blob[]> {
+  const small = document.createElement('canvas');
+  const big = document.createElement('canvas');
+  const ctx = big.getContext('2d')!;
+  const out: Blob[] = [];
+  for (const f of frames) {
+    drawQR(small, f);
+    const s = Math.max(2, Math.round(1000 / small.width));
+    big.width = big.height = small.width * s;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, big.width, big.height);
+    ctx.drawImage(small, 0, 0, big.width, big.height);
+    out.push(await new Promise<Blob>((r) => big.toBlob((b) => r(b!), 'image/png')));
+  }
+  return out;
+}
+
+/** Cast screen: hand the frames to a big screen on the same network. Either side can end it, and
+ *  ending it destroys the peer, so the link and the code die with the session. */
+async function castBegin() {
+  const info = $('#castInfo');
+  if (cast) return castStop();
+  if (!frames.length) return void (info.textContent = t('chooseFile'));
+  const code = newCode();
+  info.textContent = t('connecting');
+  try {
+    const Peer = await loadPeer();
+    cast = new Peer(`qrs-${code}`);
+    cast.on('open', () => {
+      drawQR($<HTMLCanvasElement>('#castQr'), castLink(location.href, `qrs-${code}`));
+      ($('#castQr').hidden = false), ($('#castPanel').hidden = false);
+      $('#cast').textContent = t('castStop');
+      info.textContent = t('castWaiting').replace('{c}', code);
+      console.log('[QR Stream] cast open', code);
+    });
+    cast.on('connection', (conn: any) =>
+      conn.on('open', async () => {
+        info.textContent = t('preparing');
+        const imgs = await castImages();
+        conn.send({ name: chosenName || 'file', count: imgs.length });
+        for (const b of imgs) conn.send(b);
+        info.textContent = t('castSending');
+        console.log('[QR Stream] cast sent', imgs.length, 'frames');
+      }),
+    );
+    cast.on('error', (e: any) => (console.log('[QR Stream] cast error', e?.type ?? e), (info.textContent = t('castFail')), castStop()));
+  } catch (e) {
+    console.log('[QR Stream] cast unavailable', e);
+    info.textContent = t('castFail');
+    castStop();
+  }
+}
+
+function castStop() {
+  if (!cast) return;
+  dropPeer(cast);
+  cast = null;
+  $('#castPanel').hidden = true;
+  $('#cast').textContent = t('cast');
+}
+
 /** Read a file handed over by the Android share sheet (service worker -> Cache API -> here). */
 async function pickupShare() {
   if (!new URLSearchParams(location.search).has('shared')) return;
@@ -253,6 +321,7 @@ async function init() {
   $('#reset').onclick = resetSend;
   $('#again').onclick = startReceive;
   $('#peer-send').onclick = sendPeer;
+  $('#cast').onclick = castBegin;
   $<HTMLInputElement>('#file').onchange = (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;

@@ -8,6 +8,13 @@ export const peerLink = (base: string, id: string) => {
   return u.href;
 };
 
+/** The big-screen page: it draws the frames the phone sends, so a room can scan one stream. */
+export const castLink = (base: string, id: string) => {
+  const u = new URL('cast.html', base);
+  u.hash = `peer=${id}`;
+  return u.href;
+};
+
 export const peerFromHash = (hash: string) => /(?:^#|&)peer=([\w-]+)/.exec(hash)?.[1] || '';
 
 let loading: Promise<any> | null = null;

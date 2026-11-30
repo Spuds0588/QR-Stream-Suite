@@ -1,8 +1,9 @@
 /** Wire format: `QRS1:<session>:<index>:<total>:<base64>` — index 0 is JSON metadata. */
 export const PREFIX = 'QRS1:';
-/** Base64 chars per frame. 1100 keeps a module at ~2.7 camera pixels on the reader's 720 px
- *  canvas, where 1300 starts failing on a weak camera (see README, Speed). */
-export const CHUNK = 1100;
+/** Base64 chars per frame. Measured against a weak camera (heavy blur and noise, downscaled to
+ *  the reader's 720 px canvas): 900 leaves ~3 camera pixels per module, where 1300 fails. Target
+ *  hardware is old and cheap, so the reliability margin wins over the extra kilobytes. */
+export const CHUNK = 900;
 
 export type Meta = { n: string; t: string; z: boolean; s: number };
 export type Parsed = { sid: string; i: number; n: number; p: string };

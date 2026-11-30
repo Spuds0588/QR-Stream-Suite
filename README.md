@@ -17,9 +17,10 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 - **Send** a file as a looping QR stream.
 - **Receive** with the camera in any scan order, tolerating dropped and duplicate frames. The collector holds several streams at once, so joining mid-loop, losing the metadata frame for a while, or catching a frame from a different sender never erases the progress already made.
 - **Internet send (opt-in)**: **Send over the internet** hands the chosen file to another device over a PeerJS data channel, under a visible man-in-the-middle warning; the link opens a 2.4 KB receiver page rather than the app, and both ends disconnect once the file has landed.
-- **As fast as it goes**: a fixed 15 fps stream (~12 KB/s) with no speed settings; the receiver decodes continuously and skips frames it cannot catch, because the loop repeats.
+- **As fast as it goes**: a fixed 15 fps stream (~10 KB/s) with no speed settings; the receiver decodes continuously and skips frames it cannot catch, because the loop repeats.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export and share**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder` and hand it to the device's share sheet (AirDrop, Quick Share, a chat app), falling back to a download where the browser cannot share files.
+- **Cast to a big screen**: send the frames to any screen with a browser (`cast.html`) so a whole room scans one stream. No Cast SDK, no uploaded video, and either side can end the session for good.
 - **Two tools only**: the home screen is Send and Receive; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
 - **Android share sheet**: share a file to QR Stream from any app and it opens in Send with the file already picked, so the only choice left is stream or link.
 - **PWA**: installable, works offline after the first load.
@@ -42,9 +43,20 @@ Keep the QR code inside the camera frame. Scan order does not matter; the app ke
 
 The stream runs at a fixed 15 frames per second. There is no setting to get wrong, because there is no feedback channel to tune against: the transfer is one-way light, so the sender cannot see how fast the other phone is decoding.
 
-15 fps is the fastest rate a phone camera reads reliably. Each frame stays on screen for four display refreshes, so a ~30 fps camera gets two full exposures of it; push faster and rolling shutter catches the change mid-read, tearing the code and decoding worse than it looks. Each frame carries about 0.8 KB of payload, so the stream moves roughly 12 KB/s.
+15 fps is the fastest rate a phone camera reads reliably. Each frame stays on screen for four display refreshes, so a ~30 fps camera gets two full exposures of it; push faster and rolling shutter catches the change mid-read, tearing the code and decoding worse than it looks. Each frame carries about 0.7 KB of payload, so the stream moves roughly 10 KB/s.
 
-Frame density is set by the receiver, not by taste. A simulated camera pipeline (1280×720 capture, 1.5 px of optic blur, sensor noise, downscaled to the reader's canvas) decoded a 700-character frame only about half the time on the old 480 px canvas — 2.2 camera pixels per module — and reliably from 720 px up, which is 3.3 px per module. At 1100 characters a 720 px canvas still leaves 2.7 px per module and decoded in every condition tested, for 57% more data per frame. 1300 characters started failing on a weak camera, and canvases wider than 720 px were less reliable, not more, so neither is worth the CPU.
+Frame density is set by the weakest camera we expect to work, not by taste. A simulated camera pipeline (1280×720 capture, 1.5–2 px of optic blur, sensor noise, downscaled to the reader's canvas) showed two things. First, **pixels per module after the downscale** is what decides whether jsQR reads a frame: 700-character frames decoded about half the time on the old 480 px canvas (2.2 camera pixels per module) and in every run at 720 px (3.3). Second, density beyond that gets steadily worse for a weak lens — 900 characters holds 3.0 px per module, 1100 drops to 2.7, and 1300 started failing outright. Canvases wider than 720 px were less reliable, not more, and cost more CPU. So the app sits at 900 characters: about three pixels per module, the margin a cheap lens needs, and still 29% more data per frame than the original 700.
+
+## Casting to a big screen
+
+`cast.html` turns any screen with a browser — an Android TV box, a laptop on the venue's projector, a cheap tablet — into the reader for a whole room.
+
+1. Open `cast.html` on the big screen once and bookmark it. It is a 4 KB page with no build step, cached by the service worker.
+2. On the phone: **Send** → pick a file → **Start stream** → **Cast to a screen**.
+3. Type the four characters the phone shows into the big screen, or scan the QR the app displays (it links to `cast.html#peer=<id>`).
+4. The screen draws the stream full size and everyone points a camera at it.
+
+The phone renders each frame once as a PNG (nearest-neighbour at ~1000 px so modules stay crisp) and sends the set over the same PeerJS broker the internet path uses; the frames themselves travel peer to peer and no file is uploaded. Once they land, the screen loops them locally at 15 fps with no further network traffic. **Either side ends the session** — `End session` on the screen, `Stop casting` on the phone — and that destroys the peer: the code, the link and the broker's record die with it. Nothing is left to expire on a timer you might forget.
 
 The receiver is what decides how much of that it takes: it asks for a decode as soon as the previous one finishes, so a fast phone keeps up while a slow one skips frames. Nothing is lost by skipping — the stream loops, and the frames it missed come round again. Video export uses the same rate with the bitrate raised to match.
 
@@ -69,7 +81,7 @@ What no header can hide is the destination itself: the address, the DNS lookup a
 | Step | Detail |
 | --- | --- |
 | Compress | `CompressionStream('deflate')`, skipped when the result is not smaller |
-| Chunk | 1100-character base64 chunks |
+| Chunk | 900-character base64 chunks |
 | Frame | `QRS1:<session>:<index>:<total>:<base64>`; index `0` is JSON metadata |
 | Encode | `qrcode` matrix → canvas, 1 px per module (crisp via `image-rendering: pixelated`) |
 | Scan | `BarcodeDetector` when available, `jsQR` fallback for iOS Safari |

@@ -30,7 +30,7 @@
 {"@type":"WebApplication","name":"QR Stream Suite","url":"https://spuds0588.github.io/QR-Stream-Suite/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any browser (Android, iOS, Windows, macOS, Linux)","browserRequirements":"Requires JavaScript and a camera for receiving","description":"Offline file transfer by displaying an animated QR code stream and reading it with a camera.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/license/mit","featureList":["Offline QR code file transfer","No account, no upload, no telemetry","Native gzip compression","WebM video export of a QR stream","Installable PWA","Transfer to air-gapped computers"]},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Does QR Stream Suite need an internet connection?","acceptedAnswer":{"@type":"Answer","text":"No. Once the page has loaded it works fully offline. The two devices never talk to each other over a network: the file travels as a sequence of QR codes on a screen, read by a camera."}},
-{"@type":"Question","name":"How large a file can I transfer?","acceptedAnswer":{"@type":"Answer","text":"There is no hard limit, but speed is about one frame every half second, so files of a few kilobytes to a few hundred kilobytes are practical. Documents and images compress best."}},
+{"@type":"Question","name":"How large a file can I transfer?","acceptedAnswer":{"@type":"Answer","text":"There is no hard limit, but speed is roughly 10 KB/s, so files of a few kilobytes to a few hundred kilobytes are practical. Documents and images compress best."}},
 {"@type":"Question","name":"Is it private?","acceptedAnswer":{"@type":"Answer","text":"Yes. Nothing is uploaded and there is no analytics. Compression and QR encoding happen in the browser on your own device."}},
 {"@type":"Question","name":"Does it work on iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes. iOS Safari lacks the native BarcodeDetector API, so the app falls back to jsQR for scanning. The camera requires HTTPS, which GitHub Pages provides."}},
 {"@type":"Question","name":"Can I send a file to an air-gapped computer?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open the page on the air-gapped machine, point a phone camera at its screen, and scan the stream to move data out; or play a saved .webm video of the stream on any screen."}}
@@ -72,7 +72,12 @@
       <p class="meta" id="sendInfo"></p>
       <div class="row">
         <button id="video" data-i18n="shareVideo">Share video</button>
+        <button id="cast" data-i18n="cast">Cast to a screen</button>
         <button id="reset" data-i18n="newStream">New stream</button>
+      </div>
+      <div id="castPanel" hidden>
+        <p class="meta" id="castInfo"></p>
+        <canvas id="castQr" hidden width="300" height="300"></canvas>
       </div>
     </div>
   </section>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Cast screen — QR Stream</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#s{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:100vmin;height:100vmin;image-rendering:pixelated;background:#fff}
+#hud{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;color:#8a8a8a;background:#000}
+input,button{font:inherit;background:#000;color:#fff;border:1px solid #444;border-radius:6px;padding:8px 10px}
+input{width:6em;text-align:center;letter-spacing:.2em;text-transform:uppercase}
+button{cursor:pointer}
+button:active{background:#222}
+#x{display:none}
+</style>
+</head>
+<body>
+<img id="s" alt="" hidden>
+<div id="hud">
+  <span id="st">No stream yet</span>
+  <form id="f"><input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Four-character code from the phone"><button>Connect</button></form>
+  <button id="x">End session</button>
+</div>
+<script src="./peer-lib.js"></script>
+<script>
+/* Cast screen: draws the frames a phone sends it, so a whole room can scan one stream.
+   Opened by the QR in the app (`#peer=<id>`) or by typing the four-character code.
+   Either side can end it: the peer is destroyed and the link is dead for good. */
+var st = document.getElementById('st'), img = document.getElementById('s'), form = document.getElementById('f'),
+    code = document.getElementById('code'), end = document.getElementById('x'),
+    peer = null, urls = [], timer = 0, say = function (m) { st.textContent = m; };
+
+function stop(m) {
+  if (timer) clearInterval(timer);
+  timer = 0;
+  for (var i = 0; i < urls.length; i++) URL.revokeObjectURL(urls[i]);
+  urls = [];
+  img.hidden = true, end.style.display = 'none', form.style.display = '';
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  say(m || 'Session ended. That link is dead.');
+}
+
+function play(frames, name) {
+  urls = frames.map(function (b) { return URL.createObjectURL(b); });
+  img.hidden = false, form.style.display = 'none', end.style.display = '';
+  var i = 0;
+  say(name || 'Streaming');
+  timer = setInterval(function () { img.src = urls[++i % urls.length]; }, 1000 / 15);
+}
+
+function connect(id) {
+  if (!window.Peer) return say('Could not load the transfer code. Check the network.');
+  say('Connecting…');
+  peer = new Peer();
+  var frames = [], total = 0, name = '';
+  peer.on('open', function () {
+    var c = peer.connect(id, { reliable: true });
+    c.on('open', function () { say('Connected. Waiting for frames…'); });
+    c.on('data', function (d) {
+      if (d && typeof d === 'object' && 'count' in d) { frames = [], total = d.count, name = d.name || ''; return; }
+      if (!(d instanceof Blob) && !(d instanceof ArrayBuffer)) return;
+      frames.push(d instanceof Blob ? d : new Blob([d], { type: 'image/png' }));
+      say('Receiving ' + frames.length + ' / ' + total);
+      if (total && frames.length === total) play(frames, name);
+    });
+    c.on('close', function () { if (timer) stop(); });
+    c.on('error', function () { stop('Connection failed. Ask for a new code.'); });
+  });
+  peer.on('error', function (e) {
+    stop(e && e.type === 'peer-unavailable' ? 'That code is not live. Check the phone.' : 'Could not reach the broker. Check the network.');
+  });
+}
+
+end.onclick = function () { stop(); };
+form.onsubmit = function (e) {
+  e.preventDefault();
+  var v = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (v) connect('qrs-' + v);
+};
+var fromQr = (location.hash.match(/peer=([\w-]+)/) || [])[1];
+if (fromQr) { form.style.display = 'none'; connect(fromQr); }
+</script>
+</body>
+</html>

@@ -29,6 +29,11 @@ const en: Record<string, string> = {
   peerSending: 'Sending the file…',
   peerDone: 'Sent. Connection closed and the link is dead.',
   peerFail: 'Peer link failed. Use the QR stream instead.',
+  cast: 'Cast to a screen',
+  castStop: 'Stop casting',
+  castWaiting: 'Open cast.html on the big screen and type {c}, or scan the code below',
+  castSending: 'Casting. The screen is streaming.',
+  castFail: 'Cast failed. Check the network and try again.',
 };
 
 /** [code, native name]. Packs live in public/i18n/<code>.json and load on demand. */
