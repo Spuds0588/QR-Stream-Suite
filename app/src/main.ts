@@ -42,18 +42,21 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
 
-const fps = () => Number($<HTMLSelectElement>('#fps').value) || 2;
+/** No knob: the stream runs at the fastest rate a phone camera still reads cleanly.
+ *  15 fps keeps each frame on screen for four display refreshes, so a 30 fps camera gets
+ *  two full exposures of it. Faster streams tear under rolling shutter and decode worse. */
+const RATE = 15;
 
 function cycle() {
   clearInterval(timer);
-  timer = window.setInterval(() => !paused && frames.length && drawQR(qr, frames[++idx % frames.length]), 1000 / fps());
+  timer = window.setInterval(() => !paused && frames.length && drawQR(qr, frames[++idx % frames.length]), 1000 / RATE);
   stats();
 }
 
 /** Show what this speed buys: frames per second times the bytes each frame carries. */
 function stats() {
   if (!frames.length || !chosen) return;
-  const rate = Math.max(1, Math.round(((chosen.size / frames.length) * fps()) / 1024));
+  const rate = Math.max(1, Math.round(((chosen.size / frames.length) * RATE) / 1024));
   $('#sendInfo').textContent = `${chosenName || 'file'} · ${fmtBytes(chosen.size)} · ${t('frames').replace('{n}', String(frames.length))} · ~${rate} KB/s`;
 }
 
@@ -88,7 +91,7 @@ async function saveVideo() {
   const before = info.textContent;
   info.textContent = t('rendering');
   try {
-    const blob = await exportWebm(frames, fps(), (i) => (info.textContent = `${Math.round((i / frames.length) * 100)}%`));
+    const blob = await exportWebm(frames, RATE, (i) => (info.textContent = `${Math.round((i / frames.length) * 100)}%`));
     if (!blob) throw new Error('MediaRecorder unsupported');
     save(blob, `${(chosenName || 'stream').replace(/\.[^.]+$/, '')}.webm`);
     info.textContent = before;
@@ -246,9 +249,6 @@ async function init() {
     paused = !paused;
     (e.currentTarget as HTMLButtonElement).textContent = t(paused ? 'resume' : 'pause');
   };
-  const fpsSel = $<HTMLSelectElement>('#fps');
-  fpsSel.value = localStorage.getItem('fps') || fpsSel.value;
-  fpsSel.onchange = () => (localStorage.setItem('fps', fpsSel.value), cycle());
   $('#video').onclick = saveVideo;
   $('#reset').onclick = resetSend;
   $('#again').onclick = startReceive;

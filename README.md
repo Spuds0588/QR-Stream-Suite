@@ -17,7 +17,7 @@ The micro-reader idea and the "show a QR stream on a dumb screen" workflow also 
 - **Send** a file as a looping QR stream.
 - **Receive** with the camera, in any scan order, tolerating dropped and duplicate frames.
 - **Internet send (opt-in)**: **Send over the internet** hands the chosen file to another device over a PeerJS data channel, under a visible man-in-the-middle warning; the link opens a 2.4 KB receiver page rather than the app, and both ends disconnect once the file has landed.
-- **Speed control**: 1 to 30 frames per second, with an estimated KB/s readout; the receiver decodes as fast as the device allows.
+- **As fast as it goes**: a fixed 15 fps stream (~7 KB/s) with no speed settings; the receiver decodes continuously and skips frames it cannot catch, because the loop repeats.
 - **Native compression** with `CompressionStream` (deflate) — only kept when it actually shrinks the payload.
 - **Video export**: render the stream to a `.webm` with `canvas.captureStream` + `MediaRecorder`, playable on TVs and billboards.
 - **Two tools only**: the home screen is Send and Receive; all explanation lives on [about.html](https://spuds0588.github.io/QR-Stream-Suite/about.html).
@@ -40,11 +40,11 @@ Keep the QR code inside the camera frame. Scan order does not matter; the app ke
 
 ## Speed
 
-The ⏱ selector sets the stream to 1, 2, 4, 8, 15 or 30 frames per second, remembered per device. Throughput is frames per second times the bytes a frame carries — about 0.5 KB each — so 8 fps is roughly 4 KB/s and 30 fps roughly 15 KB/s, before compression.
+The stream runs at a fixed 15 frames per second. There is no setting to get wrong, because there is no feedback channel to tune against: the transfer is one-way light, so the sender cannot see how fast the other phone is decoding.
 
-The receiver does not sample on a fixed timer: it asks the camera for a decode as soon as the previous one finishes, so a faster stream is actually read instead of being skipped. What limits the real rate is the camera (a screen at 30 fps indoors tends to blur) and the decoder (`BarcodeDetector` is fast, `jsQR` on iOS costs tens of milliseconds per look). Start at 2, try 8 at short range with steady hands, and go to 15-30 when the phone is propped up or filming a monitor. If the counter stops climbing, drop the speed.
+15 fps is the fastest rate a phone camera reads reliably. Each frame stays on screen for four display refreshes, so a ~30 fps camera gets two full exposures of it; push faster and rolling shutter catches the change mid-read, tearing the code and decoding worse than it looks. Each frame carries about 0.5 KB, so the stream moves roughly 7 KB/s.
 
-Saving the stream as video uses the same rate, with the bitrate raised to match so the codes stay readable.
+The receiver is what decides how much of that it takes: it asks for a decode as soon as the previous one finishes, so a fast phone keeps up while a slow one skips frames. Nothing is lost by skipping — the stream loops, and the frames it missed come round again. Video export uses the same rate with the bitrate raised to match.
 
 ## Sending over the internet (opt-in)
 
