@@ -62,9 +62,11 @@ function connect(id) {
     var c = peer.connect(id, { reliable: true });
     c.on('open', function () { say('Connected. Waiting for frames…'); });
     c.on('data', function (d) {
-      if (d && typeof d === 'object' && 'count' in d) { frames = [], total = d.count, name = d.name || ''; return; }
-      if (!(d instanceof Blob) && !(d instanceof ArrayBuffer)) return;
-      frames.push(d instanceof Blob ? d : new Blob([d], { type: 'image/png' }));
+      console.log('[Cast] data', Object.prototype.toString.call(d), d && (d.byteLength || d.size || ''));
+      if (d && typeof d === 'object' && 'count' in d) { frames = [], total = d.count, name = d.name || ''; say('Receiving 0 / ' + total); return; }
+      var bin = d instanceof Blob ? d : d instanceof ArrayBuffer || ArrayBuffer.isView(d) ? new Blob([d], { type: 'image/png' }) : null;
+      if (!bin) return;
+      frames.push(bin);
       say('Receiving ' + frames.length + ' / ' + total);
       if (total && frames.length === total) play(frames, name);
     });

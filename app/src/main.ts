@@ -259,7 +259,7 @@ async function castBegin() {
         conn.send({ name: chosenName || 'file', count: imgs.length });
         for (const b of imgs) conn.send(b);
         info.textContent = t('castSending');
-        console.log('[QR Stream] cast sent', imgs.length, 'frames');
+        console.log('[QR Stream] cast sent', imgs.length, 'frames', 'open=' + conn.open, 'bytes=' + imgs.reduce((a, b) => a + b.byteLength, 0));
         // Either side can end it: if the screen does, the phone should not keep pretending.
         conn.on('close', () => cast && ((info.textContent = t('castEnded')), castStop()));
       }),
