@@ -258,6 +258,8 @@ async function castBegin() {
         const imgs = castImages();
         conn.send({ name: chosenName || 'file', count: imgs.length });
         for (const f of imgs) conn.send(f);
+        (window as any).__phoneConn = conn;
+        conn.on('data', (d: any) => ((window as any).__phoneGot = typeof d + ':' + String(d).slice(0, 40)));
         info.textContent = t('castSending');
         console.log('[QR Stream] cast sent', imgs.length, 'frames', imgs[0]?.length, 'chars each');
         // Either side can end it: if the screen does, the phone should not keep pretending.

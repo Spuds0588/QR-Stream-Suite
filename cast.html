@@ -58,8 +58,10 @@ function connect(id) {
   var frames = [], total = 0, name = '';
   peer.on('open', function () {
     var c = peer.connect(id, { reliable: true });
+    window.__castConn = c;
     c.on('open', function () { say('Connected. Waiting for frames…'); });
     c.on('data', function (d) {
+      (window.__castGot = window.__castGot || []).push(typeof d + ':' + String(d).length);
       if (d && typeof d === 'object' && 'count' in d) { frames = [], total = d.count, name = d.name || ''; return say('Receiving 0 / ' + total); }
       if (typeof d !== 'string' || !d) return;
       frames.push(d);
